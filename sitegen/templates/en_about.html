@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block main %}
+<section class="phero"><div class="wrap phero-in"><div class="phero-txt">
+  <nav class="crumb"><a href="/en/">Home</a><i>/</i><span>About</span></nav>
+  <h1>Turning grid power into process DC</h1>
+  <p class="lede">Jinan Nenghua Electromechanical Equipment Co., Ltd. is based in Jinan, Shandong. We design and build high voltage, high current, programmable, program-controlled, pulsed and plating DC power supplies.</p>
+  <div class="chips"><span>1 kV–500 kV</span><span>10 mA–30 kA</span><span>1000 MODELS</span><span>ISO 9001</span></div>
+</div><figure class="phero-fig"><img src="{{ hero_img }}" alt="Factory"></figure></div></section>
+<div class="wrap split"><article class="prose">
+  <h2>What we build</h2>
+  <p>From 1 kW laboratory supplies to 6 MW electrolysis rectifiers, and from 1 kV precipitator units to 500 kV test sources. Every unit is engineered against the load profile, then verified against a written technical agreement.</p>
+  <h2>Manufacturing and test</h2>
+  <ul class="bul"><li>In-house production and test area with HV test bay</li><li>1000 kVA load bank for 48 h burn-in</li><li>Partial discharge, dielectric and temperature-rise testing</li><li>In-house busbar and enclosure fabrication</li><li>EMC pre-compliance for CE-bound projects</li><li>Batch traceability on all key components</li></ul>
+  <h2>Quality</h2>
+  <p>ISO 9001 processes; military projects follow GJB 9001C. Each unit passes dielectric, burn-in, protection and accuracy tests before shipment, with records archived for ten years.</p>
+  <h2>Service</h2>
+  <p>Sizing calculations before the order, drawing approval during production, and 2-hour response after delivery with on-site support.</p>
+</article>
+<aside class="aside"><div class="panel"><h4>COMPANY</h4>
+  <div class="kv"><span>Focus</span><b>DC power design</b></div>
+  <div class="kv"><span>Address</span><b>{{ site.company.addr }}</b></div>
+  <div class="kv"><span>Tel</span><b>{{ site.tel }}</b></div>
+  <div class="kv"><span>WhatsApp</span><b>{{ site.whatsapp }}</b></div>
+  <div class="kv"><span>Email</span><b>{{ site.email }}</b></div></div>
+<div class="cta-panel"><h4>Visit us</h4><p>Factory visits and sample testing can be arranged.</p><a class="btn" href="/en/contact/">Contact →</a></div></aside></div>
+{% endblock %}

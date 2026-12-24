@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block main %}
+<section class="phero">
+  <div class="wrap phero-in">
+    <div class="phero-txt">
+      <nav class="crumb"><a href="/">首页</a><i>/</i><span>技术文章</span></nav>
+      <h1>直流电源技术文章：选型、原理、参数与故障排查</h1>
+      <p class="lede">1000 篇工程笔记，覆盖高压、大电流、可编程、脉冲、双向与电解电镀直流电源的选型方法、参数解读、标准认证与现场故障处理。</p>
+      <div class="chips"><span>10 TOPICS</span><span>1000 ARTICLES</span><span>ENGINEERING NOTES</span></div>
+    </div>
+    <figure class="phero-fig"><img src="{{ hero_img }}" alt="技术文章"></figure>
+  </div>
+</section>
+<div class="wrap" style="padding:44px 0 80px">
+  <div class="qnav" style="padding:0 0 26px">{% for t in types %}<a href="/news/{{ t.id }}/">{{ t.name }}（{{ t.n }}）</a>{% endfor %}</div>
+  <div class="cards3">{% for a in arts %}<a class="acard" href="/news/{{ a.type }}/{{ a.slug }}/"><span class="mono">{{ a.type_name }} · {{ a.family_name }}</span><h3>{{ a.title }}</h3><p>阅读 {{ a.views }} · {{ a.topic }}</p><div class="meta"><span>技术笔记</span><span>阅读 →</span></div></a>{% endfor %}</div>
+</div>
+{% endblock %}

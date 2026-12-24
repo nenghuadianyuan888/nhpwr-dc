@@ -1,0 +1,8 @@
+<a class="pcard" href="{{ p.url }}">
+  <div class="ph"><img src="{{ p.img }}" alt="{{ p.name }}" loading="lazy"></div>
+  <div class="pb">
+    <h3>{{ p.name }}</h3>
+    <div class="spec">{{ p.model }} · {{ p.v|vfmt }} / {{ p.i|ifmt }}</div>
+    <span class="more">{{ '查看参数 →' if lang=='zh-CN' else 'Specs →' }}</span>
+  </div>
+</a>

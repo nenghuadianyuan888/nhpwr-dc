@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block main %}
+<section class="phero"><div class="wrap phero-in"><div class="phero-txt">
+  <nav class="crumb"><a href="/en/">Home</a><i>/</i><a href="/en/news/">Notes</a><i>/</i><span>{{ a.topic }}</span></nav>
+  <h1>{{ a.title }}</h1><p class="lede">{{ body.lead }}</p>
+</div><figure class="phero-fig"><img src="{{ hero_img }}" alt="{{ a.topic }}"></figure></div></section>
+<div class="wrap split"><article class="prose">
+  {% for h,t in body.sections %}<h2>{{ h }}</h2><p>{{ t }}</p>{% endfor %}
+  <h2>FAQ</h2><div class="faq">{% for q,x in body.faqs %}<details><summary>{{ q }}</summary><p>{{ x }}</p></details>{% endfor %}</div>
+</article>
+<aside class="aside"><div class="panel"><h4>NOTE</h4>
+  <div class="kv"><span>Topic</span><b>{{ a.type_en }}</b></div>
+  <div class="kv"><span>Family</span><b>{{ a.family_name }}</b></div>
+  <div class="kv"><span>Keyword</span><b>{{ a.topic }}</b></div></div>
+<div class="cta-panel"><h4>Request a quote</h4><a class="btn" href="/en/contact/">Contact us →</a></div></aside></div>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block main %}
+<section class="phero"><div class="wrap phero-in"><div class="phero-txt">
+  <nav class="crumb"><a href="/en/">Home</a><i>/</i><span>Technical notes</span></nav>
+  <h1>Technical notes on DC power supplies</h1>
+  <p class="lede">Selection guides, working principles, specification reading and field troubleshooting.</p>
+  <div class="chips"><span>{{ arts|length }} NOTES</span></div>
+</div><figure class="phero-fig"><img src="{{ hero_img }}" alt="Technical notes"></figure></div></section>
+<div class="wrap" style="padding:48px 0 80px"><div class="cards3">
+{% for a in arts %}<a class="acard" href="/en/news/{{ a.type }}/{{ a.slug }}/"><span class="mono">{{ a.type_en }} · {{ a.family_name }}</span><h3>{{ a.title }}</h3><p>{{ a.topic }}</p><div class="meta"><span>Note</span><span>Read →</span></div></a>{% endfor %}
+</div></div>
+{% endblock %}

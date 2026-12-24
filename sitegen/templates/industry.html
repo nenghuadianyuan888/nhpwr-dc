@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block main %}
+<section class="phero">
+  <div class="wrap phero-in">
+    <div class="phero-txt">
+      <nav class="crumb"><a href="/">首页</a><i>/</i><a href="/solutions/">解决方案</a><i>/</i><span>{{ ind.name }}</span></nav>
+      <h1>{{ ind.name }}直流电源解决方案</h1>
+      <p class="lede">{{ ind.demand }}。{{ ind.name }}的工艺差异决定电源的电压等级、纹波、保护速度与防护形式，{{ site.company.name }}按行业工况配置，不以通用机型硬套。</p>
+      <div class="chips"><span>{{ ind.name_en }}</span><span>{{ cases|length }} CASES</span><span>{{ ind.fam }}</span></div>
+    </div>
+    <figure class="phero-fig"><img src="{{ hero_img }}" alt="{{ ind.name }}"></figure>
+  </div>
+</section>
+<div class="wrap split">
+  <div>
+    <div class="prose">
+      <h2>行业对电源的真实要求</h2>
+      {% for t in ind.paras %}<p>{{ t }}</p>{% endfor %}
+      <ul class="bul">{% for t in ind.points %}<li>{{ t }}</li>{% endfor %}</ul>
+      <h2>典型配置</h2>
+      <table><tbody>{% for k,v in ind.table %}<tr><th>{{ k }}</th><td>{{ v }}</td></tr>{% endfor %}</tbody></table>
+    </div>
+    <div class="sec-hd" style="margin:44px 0 22px"><div><span class="eyebrow-s">PRODUCTS</span><h2 style="font-size:24px">适配产品</h2></div></div>
+    <div class="pgrid">{% for p in products %}{% include "_pcard.html" %}{% endfor %}</div>
+    <div class="sec-hd" style="margin:44px 0 22px"><div><span class="eyebrow-s">CASES</span><h2 style="font-size:24px">{{ ind.name }}案例</h2></div><a class="lnk" style="color:#12A594" href="/cases/{{ ind.id }}/">全部 50 个 →</a></div>
+    <div class="cards3">{% for c in cases %}<a class="acard" href="/cases/{{ c.industry }}/{{ c.slug }}/"><span class="mono">{{ c.city }} · {{ c.year }}</span><h3>{{ c.title }}</h3><p>容量 {{ c.power }} · {{ c.models[0][0] }}</p><div class="meta"><span>查看 →</span></div></a>{% endfor %}</div>
+  </div>
+  <aside class="aside">
+    <div class="panel"><h4>全部行业</h4>{% for i in inds %}<div class="kv"><span>{{ i.name }}</span><b><a href="/solutions/{{ i.id }}/" {% if i.id==ind.id %}style="color:#12A594"{% endif %}>查看 →</a></b></div>{% endfor %}</div>
+    <div class="cta-panel"><h4>行业方案咨询</h4><p>告诉我们工艺段与设备参数，工程师给出行业适配的配置清单。</p><a class="btn" href="/contact/">提交需求 →</a></div>
+  </aside>
+</div>
+{% endblock %}

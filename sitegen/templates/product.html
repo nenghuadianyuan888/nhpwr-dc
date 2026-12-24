@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block main %}
+<section class="phero">
+  <div class="wrap phero-in">
+    <div class="phero-txt">
+      <nav class="crumb"><a href="/{{ 'en/' if lang!='zh-CN' else '' }}">首页</a><i>/</i><a href="/{{ 'en/' if lang!='zh-CN' else '' }}products/">产品中心</a><i>/</i><a href="/{{ 'en/' if lang!='zh-CN' else '' }}products/{{ p.family }}/">{{ p.family_name }}</a><i>/</i><span>{{ p.subcat }}</span></nav>
+      <h1>{{ page.h1 }}</h1>
+      <p class="lede">{{ c.summary }}</p>
+      <div class="chips"><span>{{ p.model }}</span><span>{{ p.v|vfmt }} / {{ p.i|ifmt }}</span><span>{{ c.power }}</span><span>{{ c.ctrl }}</span></div>
+    </div>
+    <figure class="phero-fig"><img src="{{ img }}" alt="{{ p.name }}"></figure>
+  </div>
+</section>
+
+<div class="wrap split">
+  <article class="prose">
+    <h2>产品概述</h2>
+    {% for t in c.overview %}<p>{{ t }}</p>{% endfor %}
+
+    <h2>技术特点</h2>
+    <ul class="bul">{% for f in c.features %}<li>{{ f }}</li>{% endfor %}</ul>
+
+    <h2>技术参数</h2>
+    <table>
+      <tbody>{% for k,v in c.spec %}<tr><th>{{ k }}</th><td>{{ v }}</td></tr>{% endfor %}</tbody>
+    </table>
+    <p class="note">参数为常温、额定输入、阻性负载下的典型值；特殊电压、电流、防护等级或通信协议可按项目定制，以技术协议为准。</p>
+
+    <h2>制造与交付</h2>
+    <p>{{ c.extra_build }}</p>
+    <p>{{ c.extra_field }}</p>
+    <p class="note">{{ c.extra_case }}</p>
+
+    <h2>应用场景</h2>
+    {% for a,t in c.app_cards %}<h3>{{ a }}</h3><p>{{ t }}。</p>{% endfor %}
+    <p>{{ c.app_par }}</p>
+
+    <h2>选型与安装</h2>
+    <p>{{ c.extra_calc }}</p>
+    <p>{{ c.extra_io }}</p>
+    {% for h,t in c.selection %}<h3>{{ h }}</h3><p>{{ t }}</p>{% endfor %}
+
+    <h2>常见问题</h2>
+    <div class="faq">{% for q,a in c.faqs %}<details><summary>{{ q }}</summary><p>{{ a }}</p></details>{% endfor %}</div>
+  </article>
+
+  <aside class="aside">
+    <div class="panel">
+      <h4>关键参数 / KEY SPECS</h4>
+      <div class="kv"><span>型号</span><b>{{ p.model }}</b></div>
+      <div class="kv"><span>额定电压</span><b>{{ p.v|vfmt }}</b></div>
+      <div class="kv"><span>额定电流</span><b>{{ p.i|ifmt }}</b></div>
+      <div class="kv"><span>额定功率</span><b>{{ c.power }}</b></div>
+      <div class="kv"><span>纹波</span><b>{{ c.ripple }}</b></div>
+      <div class="kv"><span>效率</span><b>{{ c.eff }}</b></div>
+      <div class="kv"><span>冷却</span><b>{{ c.cool }}</b></div>
+    </div>
+    <div class="cta-panel">
+      <h4>获取选型方案 / QUOTE</h4>
+      <p>提供负载类型、电压电流曲线与安装环境，48 小时内给出选型计算书与报价。</p>
+      <a class="btn" href="/{{ 'en/' if lang!='zh-CN' else '' }}contact/?ref={{ p.model }}">提交需求 →</a>
+      <p style="margin-top:14px"><a href="tel:{{ site.tel }}">{{ site.tel }}</a> · {{ site.mobile }}</p>
+    </div>
+    <div class="panel">
+      <h4>客服微信 / WECHAT</h4>
+      <div class="qr-mini"><img src="/assets/img/ui/wechat-qr.png" alt="微信二维码"><div><b>{{ site.mobile }}</b><p class="dim" style="font-size:12px;margin:4px 0 0">扫码加技术工程师</p></div></div>
+    </div>
+    <div class="panel">
+      <h4>同系列产品</h4>
+      <div class="kv"><span>所属系列</span><b><a href="/{{ 'en/' if lang!='zh-CN' else '' }}products/{{ p.family }}/{{ sub_slug }}/">{{ p.subcat }}</a></b></div>
+      <div class="kv"><span>产品大类</span><b><a href="/{{ 'en/' if lang!='zh-CN' else '' }}products/{{ p.family }}/">{{ p.family_name }}</a></b></div>
+    </div>
+  </aside>
+</div>
+{% endblock %}

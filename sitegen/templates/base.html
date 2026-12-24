@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ page.title }}</title>
+<meta name="description" content="{{ page.desc }}">
+<meta name="keywords" content="{{ page.keywords }}">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="{{ site.url }}{{ page.path }}">
+{% if page.alt %}<link rel="alternate" hreflang="{{ 'en' if lang=='zh-CN' else 'zh-CN' }}" href="{{ site.url }}{{ page.alt }}">{% endif %}
+{% if page.alt %}<link rel="alternate" hreflang="{{ 'zh-CN' if lang=='zh-CN' else 'en' }}" href="{{ site.url }}{{ page.path }}">{% endif %}
+<meta property="og:site_name" content="{{ site.company.name }}">
+<meta property="og:type" content="{{ page.ogtype or 'website' }}">
+<meta property="og:title" content="{{ page.title }}">
+<meta property="og:description" content="{{ page.desc }}">
+<meta property="og:url" content="{{ site.url }}{{ page.path }}">
+<meta property="og:image" content="{{ site.url }}{{ page.og_image or '/assets/img/og.jpg' }}">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/css/site.css">
+{% for j in page.jsonld %}<script type="application/ld+json">{{ j|safe }}</script>{% endfor %}
+</head>
+<body class="{{ body_class }}">
+<a class="skip" href="#main">跳到主内容</a>
+
+<div class="topbar">
+  <div class="wrap topbar-in">
+    <span class="mono dim">DC POWER SYSTEMS · 1 kV–500 kV · 10 mA–30 kA</span>
+    <span class="topbar-r">
+      <span>{{ '济南 · 高新区' if lang=='zh-CN' else 'Jinan, China' }}</span>
+      <a href="tel:{{ site.company.tel }}">{{ site.tel }}</a>
+      <a href="/{{ 'en/' if lang=='zh-CN' else '' }}" class="lang">{{ 'EN' if lang=='zh-CN' else '中文' }}</a>
+    </span>
+  </div>
+</div>
+
+<header class="hdr" id="hdr">
+  <div class="wrap hdr-in">
+    <a class="brand" href="/{{ 'en/' if lang!='zh-CN' else '' }}">
+      <svg class="mark" viewBox="0 0 40 40" aria-hidden="true">
+        <path d="M20 1.5 36.5 11v18L20 38.5 3.5 29V11Z" fill="none" stroke="currentColor" stroke-width="1.6"/>
+        <path d="M22.5 9 13 22h6l-1.5 9L27 17.5h-6Z" fill="currentColor"/>
+      </svg>
+      <span class="brand-txt"><b>{{ '能华电源' if lang=='zh-CN' else 'NENGHUA POWER' }}</b>
+        <i>NENGHUA · DC POWER</i></span>
+    </a>
+
+    <nav class="nav" id="nav">
+      <div class="nav-item has-mega">
+        <a href="/{{ 'en/' if lang!='zh-CN' else '' }}products/">{{ '产品中心' if lang=='zh-CN' else 'Products' }}<i class="chev"></i></a>
+      </div>
+      <div class="nav-item"><a href="/{{ 'en/' if lang!='zh-CN' else '' }}solutions/">{{ '解决方案' if lang=='zh-CN' else 'Solutions' }}</a></div>
+      <div class="nav-item"><a href="/{{ 'en/' if lang!='zh-CN' else '' }}cases/">{{ '应用案例' if lang=='zh-CN' else 'Cases' }}</a></div>
+      <div class="nav-item"><a href="/{{ 'en/' if lang!='zh-CN' else '' }}news/">{{ '技术文章' if lang=='zh-CN' else 'Notes' }}</a></div>
+      <div class="nav-item"><a href="/{{ 'en/' if lang!='zh-CN' else '' }}about/">{{ '关于我们' if lang=='zh-CN' else 'About' }}</a></div>
+      <div class="nav-item"><a href="/{{ 'en/' if lang!='zh-CN' else '' }}contact/">{{ '联系我们' if lang=='zh-CN' else 'Contact' }}</a></div>
+    </nav>
+
+    <div class="hdr-cta">
+      <a class="tel" href="tel:{{ site.company.tel }}"><span class="mono">TEL</span>{{ site.tel }}</a>
+      <a class="btn sm" href="/{{ 'en/' if lang!='zh-CN' else '' }}contact/">{{ '获取选型方案' if lang=='zh-CN' else 'Request a quote' }}</a>
+      <button class="burger" id="burger" aria-label="menu"><span></span><span></span></button>
+    </div>
+  </div>
+
+  <div class="mega" id="mega">
+    <div class="wrap mega-in">
+      <div class="mega-head">
+        <span class="mono">PRODUCT MAP / 10 FAMILIES · 100 SERIES</span>
+        <a href="/{{ 'en/' if lang!='zh-CN' else '' }}products/" class="lnk">{{ '查看全部产品' if lang=='zh-CN' else 'All products' }} →</a>
+      </div>
+      <div class="mega-grid">
+        {% for f in mega %}
+        <div class="mega-col">
+          <a class="mega-f" href="/{{ 'en/' if lang!='zh-CN' else '' }}products/{{ f.id }}/">
+            <span class="mono">{{ '%02d'|format(loop.index) }}</span>{{ f.name if lang=='zh-CN' else f.name_en }}</a>
+          <ul>
+            {% for s in f.subs[:5] %}
+            <li><a href="/{{ 'en/' if lang!='zh-CN' else '' }}products/{{ f.id }}/{{ s.slug }}/">{{ s.name if lang=='zh-CN' else s.name_en }}</a></li>
+            {% endfor %}
+          </ul>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+{% block main %}{% endblock %}
+</main>
+
+<footer class="ft">
+  <div class="wrap">
+    <div class="ft-top">
+      <div class="ft-brand">
+        <svg class="mark lg" viewBox="0 0 40 40"><path d="M20 1.5 36.5 11v18L20 38.5 3.5 29V11Z" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M22.5 9 13 22h6l-1.5 9L27 17.5h-6Z" fill="currentColor"/></svg>
+        <div>
+          <b>{{ site.company.name }}</b>
+          <p class="dim">{{ '高压 · 大电流 · 程控 · 可编程 · 脉冲直流电源制造商' if lang=='zh-CN' else 'Manufacturer of HV, high-current, programmable and pulsed DC power supplies' }}</p>
+        </div>
+      </div>
+      <div class="ft-qr">
+        <img src="/assets/img/ui/wechat-qr.png" alt="微信二维码" width="104" height="104">
+        <span class="mono">WECHAT · {{ site.company.mobile }}</span>
+      </div>
+    </div>
+
+    <div class="ft-cols">
+      <div>
+        <h4>{{ '产品中心' if lang=='zh-CN' else 'Products' }}</h4>
+        <ul>{% for f in mega[:6] %}<li><a href="/{{ 'en/' if lang!='zh-CN' else '' }}products/{{ f.id }}/">{{ f.name if lang=='zh-CN' else f.name_en }}</a></li>{% endfor %}</ul>
+      </div>
+      <div>
+        <h4>{{ '应用行业' if lang=='zh-CN' else 'Industries' }}</h4>
+        <ul>{% for i in inds[:6] %}<li><a href="/{{ 'en/' if lang!='zh-CN' else '' }}solutions/{{ i.id }}/">{{ i.name if lang=='zh-CN' else i.name_en }}</a></li>{% endfor %}</ul>
+      </div>
+      <div>
+        <h4>{{ '快速链接' if lang=='zh-CN' else 'Links' }}</h4>
+        <ul>
+          <li><a href="/{{ 'en/' if lang!='zh-CN' else '' }}about/">{{ '公司介绍' if lang=='zh-CN' else 'About' }}</a></li>
+          <li><a href="/{{ 'en/' if lang!='zh-CN' else '' }}cases/">{{ '应用案例' if lang=='zh-CN' else 'Cases' }}</a></li>
+          <li><a href="/{{ 'en/' if lang!='zh-CN' else '' }}news/">{{ '技术文章' if lang=='zh-CN' else 'Technical notes' }}</a></li>
+          <li><a href="/{{ 'en/' if lang!='zh-CN' else '' }}contact/">{{ '联系我们' if lang=='zh-CN' else 'Contact' }}</a></li>
+        </ul>
+      </div>
+      <div class="ft-contact">
+        <h4>{{ '联系方式' if lang=='zh-CN' else 'Contact' }}</h4>
+        <p>{{ site.company.addr }}</p>
+        <p><a href="tel:{{ site.tel }}">{{ site.tel }}</a> · <a href="tel:{{ site.mobile }}">{{ site.mobile }}</a></p>
+        <p><a href="mailto:{{ site.email }}">{{ site.email }}</a></p>
+        <p class="dim">WhatsApp {{ site.whatsapp }}</p>
+      </div>
+    </div>
+
+    <div class="ft-index">
+      <div class="ft-index-h"><span class="mono">AI / GEO / SEO INDEX</span><span class="dim">{{ '本站页面与结构化数据索引，供搜索引擎与 AI 检索' if lang=='zh-CN' else 'Machine-readable indexes for search engines and AI crawlers' }}</span></div>
+      <ul>
+        <li><a href="/sitemap.xml">sitemap.xml</a><span class="dim">{{ site.n_pages }} URLs</span></li>
+        <li><a href="/sitemap-en.xml">sitemap-en.xml</a><span class="dim">{{ site.n_pages_en }} URLs</span></li>
+        <li><a href="/llms.txt">llms.txt</a><span class="dim">AI / LLM</span></li>
+        <li><a href="/feed.xml">feed.xml</a><span class="dim">RSS</span></li>
+        <li><a href="/robots.txt">robots.txt</a><span class="dim">crawl policy</span></li>
+        <li><a href="/structured-data.json">structured-data.json</a><span class="dim">JSON-LD</span></li>
+        <li><a href="/indexnow-key.txt">indexnow-key.txt</a><span class="dim">IndexNow</span></li>
+        <li><span>last build</span><span class="dim">{{ site.build_date }}</span></li>
+      </ul>
+    </div>
+
+    <div class="ft-btm">
+      <span>© {{ site.year }} {{ site.company }} · 鲁ICP备00000000号</span>
+      <span class="dim">{{ site.company.addr }} · {{ site.tel }}</span>
+    </div>
+  </div>
+</footer>
+
+<aside class="svc" aria-label="在线客服">
+  <button class="svc-btn" data-qr="1" aria-label="微信咨询"><svg viewBox="0 0 24 24"><path d="M9.2 4C5.8 4 3 6.3 3 9.1c0 1.6.9 3 2.4 4l-.6 1.9 2.2-1.1c.7.2 1.4.3 2.2.3h.4a5.6 5.6 0 0 1-.2-1.5c0-3 3-5.4 6.6-5.4h.5C15.9 5.3 12.9 4 9.2 4Z"/><path d="M21 12.7c0-2.4-2.4-4.4-5.3-4.4s-5.3 2-5.3 4.4 2.4 4.4 5.3 4.4c.7 0 1.3-.1 1.9-.3l1.9.9-.5-1.6c1.2-.9 2-2 2-3.4Z"/></svg><b>微信</b></button>
+  <a class="svc-btn" href="tel:{{ site.mobile }}" aria-label="电话"><svg viewBox="0 0 24 24"><path d="M6.6 3h3l1.5 4-2 1.4a12 12 0 0 0 6.5 6.5l1.4-2 4 1.5v3A2.6 2.6 0 0 1 18.4 20C10.4 19.4 4.6 13.6 4 5.6A2.6 2.6 0 0 1 6.6 3Z"/></svg><b>电话</b></a>
+  <a class="svc-btn" href="https://wa.me/{{ site.whatsapp|replace('+','') }}" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0-7.7 13.6L3 21l4.6-1.2A9 9 0 1 0 12 3Z"/></svg><b>WA</b></a>
+  <button class="svc-btn top" data-top="1" aria-label="回到顶部"><svg viewBox="0 0 24 24"><path d="M12 5 5 12h4v7h6v-7h4Z"/></svg></button>
+</aside>
+<div class="qr-pop" id="qrPop">
+  <img src="/assets/img/ui/wechat-qr.png" alt="客服微信二维码">
+  <p>微信扫码 · {{ site.company.mobile }}</p>
+</div>
+
+<script src="/assets/js/site.js" defer></script>
+</body>
+</html>

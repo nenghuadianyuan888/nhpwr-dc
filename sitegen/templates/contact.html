@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block main %}
+<section class="phero">
+  <div class="wrap phero-in">
+    <div class="phero-txt">
+      <nav class="crumb"><a href="/">首页</a><i>/</i><span>联系我们</span></nav>
+      <h1>把工况发给我们，48 小时出选型方案</h1>
+      <p class="lede">电话、微信、邮件任一方式均可。提供负载类型、电压电流要求、环境条件与安装空间四项信息，工程师即可给出配置清单与报价。</p>
+      <div class="chips"><span>2 h 响应</span><span>24 h 到场</span><span>FAT REPORT</span></div>
+    </div>
+    <figure class="phero-fig"><img src="{{ hero_img }}" alt="联系我们"></figure>
+  </div>
+</section>
+<div class="wrap" style="padding:48px 0 80px">
+  <div class="contact-grid">
+    <div class="cc"><span class="mono">TEL</span><b>{{ site.tel }}</b><p class="dim">工作日 8:00–18:00</p></div>
+    <div class="cc"><span class="mono">MOBILE / WECHAT</span><b>{{ site.mobile }}</b><p class="dim">技术咨询与报价</p></div>
+    <div class="cc"><span class="mono">EMAIL</span><b style="font-size:16px">{{ site.email }}</b><p class="dim">图纸与技术协议</p></div>
+  </div>
+  <div class="split" style="padding-top:40px">
+    <div>
+      <div class="prose">
+        <h2>需求描述建议包含</h2>
+        <ul class="bul">
+          <li>负载类型与额定电压、电流</li>
+          <li>起动/切换时的冲击电流</li>
+          <li>对纹波、稳压/稳流精度的要求</li>
+          <li>通信协议与上位机接口</li>
+          <li>安装环境：温度、粉尘、腐蚀、海拔</li>
+          <li>柜体形式、防护等级与尺寸限制</li>
+        </ul>
+        <h2>到厂与寄样</h2>
+        <p>地址：{{ site.company.addr }}。可携带负载样件到厂实测，试验区提供 1000 kVA 负载与高压试验条件。</p>
+        <h2>售后与备件</h2>
+        <p>整机质保 1–3 年（按机型），提供备件清单与延保；接到报修 2 h 内响应，山东省内 24 h 到场，省外 48 h 到场。</p>
+      </div>
+    </div>
+    <aside class="aside">
+      <div class="panel"><h4>微信扫码 / WECHAT</h4><div class="qr-mini"><img src="/assets/img/ui/wechat-qr.png" alt="客服微信二维码" style="width:132px;height:132px"><div><b>{{ site.mobile }}</b><p class="dim" style="font-size:12px">添加时请备注“直流电源”</p></div></div></div>
+      <div class="panel"><h4>公司地址 / ADDRESS</h4><p style="font-size:14px;color:#3A4650;margin:0">{{ site.company.addr }}</p><p class="dim" style="font-size:12px;margin-top:8px">高铁济南东站 20 分钟车程；机场 40 分钟。</p></div>
+      <div class="cta-panel"><h4>WhatsApp</h4><p>{{ site.whatsapp }}</p><a class="btn" href="https://wa.me/{{ site.whatsapp|replace('+','') }}" target="_blank" rel="noopener">打开 WhatsApp →</a></div>
+    </aside>
+  </div>
+</div>
+{% endblock %}

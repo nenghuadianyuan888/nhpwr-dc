@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block main %}
+<section class="phero"><div class="wrap phero-in"><div class="phero-txt">
+  <nav class="crumb"><a href="/en/">Home</a><i>/</i><a href="/en/cases/">Cases</a><i>/</i><span>{{ c.industry_en }}</span></nav>
+  <h1>{{ c.title }}</h1><p class="lede">{{ body.overview }}</p>
+  <div class="chips"><span>{{ c.industry_en }}</span><span>{{ c.year }}</span><span>{{ c.power }}</span></div>
+</div><figure class="phero-fig"><img src="{{ hero_img }}" alt="{{ c.title }}"></figure></div></section>
+<div class="wrap split"><article class="prose">
+  <h2>Background</h2><p>{{ body.overview }}</p>
+  <h2>Challenges</h2><p>{{ body.diff }}</p>
+  <h2>Solution</h2><p>{{ body.solution }}</p>
+  <table><tbody>{% for m in c.models %}<tr><th>{{ m[0] }}</th><td>{{ m[1] }}</td></tr>{% endfor %}<tr><th>System rating</th><td>{{ c.power }}</td></tr></tbody></table>
+  <h2>Results</h2><p>{{ body.result }}</p>
+  <h2>Delivery and service</h2><p>{{ body.service }}</p>
+</article>
+<aside class="aside"><div class="panel"><h4>PROJECT</h4>
+  <div class="kv"><span>Industry</span><b>{{ c.industry_en }}</b></div>
+  <div class="kv"><span>Location</span><b>{{ c.city }}</b></div>
+  <div class="kv"><span>Year</span><b>{{ c.year }}</b></div>
+  <div class="kv"><span>Rating</span><b>{{ c.power }}</b></div></div>
+<div class="cta-panel"><h4>Similar project?</h4><p>Send your process parameters for a sizing sheet.</p><a class="btn" href="/en/contact/">Contact →</a></div>
+</aside></div>
+{% endblock %}

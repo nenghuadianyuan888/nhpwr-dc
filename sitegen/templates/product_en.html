@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block main %}
+<section class="phero">
+  <div class="wrap phero-in">
+    <div class="phero-txt">
+      <nav class="crumb"><a href="/en/">Home</a><i>/</i><a href="/en/products/">Products</a><i>/</i><a href="/en/products/{{ p.family }}/">{{ p.family_en }}</a><i>/</i><span>{{ p.name_en }}</span></nav>
+      <h1>{{ p.name_en }}</h1>
+      <p class="lede">{{ c.summary }}</p>
+      <div class="chips"><span>{{ p.model }}</span><span>{{ p.v|vfmt }} / {{ p.i|ifmt }}</span><span>{{ c.power }}</span></div>
+    </div>
+    <figure class="phero-fig"><img src="{{ img }}" alt="{{ p.name_en }}"></figure>
+  </div>
+</section>
+<div class="wrap split">
+  <article class="prose">
+    <h2>Overview</h2>{% for t in c.overview %}<p>{{ t }}</p>{% endfor %}
+    <h2>Key features</h2><ul class="bul">{% for f in c.features %}<li>{{ f }}</li>{% endfor %}</ul>
+    <h2>Specifications</h2><table><tbody>{% for k,v in c.spec %}<tr><th>{{ k }}</th><td>{{ v }}</td></tr>{% endfor %}</tbody></table>
+    <h2>Build and delivery</h2><p>{{ c.extra_build }}</p><p>{{ c.extra_field }}</p><p>{{ c.extra_io }}</p><p>{{ c.extra_dim }}</p>
+    <h2>Applications</h2>{% for a,t in c.app_cards %}<p>{{ a }}{% if t %} — {{ t }}{% endif %}.</p>{% endfor %}
+    <h2>FAQ</h2><div class="faq">{% for q,a in c.faqs %}<details><summary>{{ q }}</summary><p>{{ a }}</p></details>{% endfor %}</div>
+  </article>
+  <aside class="aside">
+    <div class="panel"><h4>KEY SPECS</h4>
+      <div class="kv"><span>Model</span><b>{{ p.model }}</b></div>
+      <div class="kv"><span>Voltage</span><b>{{ p.v|vfmt }}</b></div>
+      <div class="kv"><span>Current</span><b>{{ p.i|ifmt }}</b></div>
+      <div class="kv"><span>Power</span><b>{{ c.power }}</b></div>
+      <div class="kv"><span>Ripple</span><b>{{ c.ripple }}</b></div>
+      <div class="kv"><span>Cooling</span><b>{{ c.cool }}</b></div>
+    </div>
+    <div class="cta-panel"><h4>Request a quote</h4><p>Send your load profile and site conditions; we reply with a sizing sheet within 48 hours.</p><a class="btn" href="/en/contact/">Contact us →</a><p style="margin-top:12px">{{ site.tel }} · {{ site.whatsapp }}</p></div>
+  </aside>
+</div>
+{% endblock %}

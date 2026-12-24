@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block main %}
+<section class="hero">
+  <div class="hero-rail">NENGHUA · DC POWER · JINAN</div>
+  <div class="wrap hero-in">
+    <div>
+      <span class="eyebrow mono">DC POWER SYSTEMS / MADE IN JINAN</span>
+      <h1>DC power, built<br>for the <em>process</em>.</h1>
+      <p class="lede">High voltage, high current, programmable, pulsed and bidirectional DC power supplies from 1 kV to 500 kV and 10 mA to 30 kA. Engineered per load profile, tested per standard, shipped with a full FAT report.</p>
+      <div class="hero-cta"><a class="btn" href="/en/products/">Explore products →</a><a class="btn ghost" href="/en/contact/">Request a sizing sheet</a></div>
+      <div class="hero-kpi">
+        <div><b>1–500 kV</b><span>VOLTAGE</span></div>
+        <div><b>30 kA</b><span>CURRENT</span></div>
+        <div><b>0.05%</b><span>REGULATION</span></div>
+        <div><b>1000+</b><span>MODELS</span></div>
+      </div>
+    </div>
+    <figure class="hero-fig"><div class="ring"></div><img src="{{ hero_img }}" alt="High voltage DC power supply cabinet"></figure>
+  </div>
+</section>
+<section class="sec">
+  <div class="wrap">
+    <div class="sec-hd"><div><span class="mono">PRODUCT MAP / 01</span><h2>Ten families, one DC platform</h2></div><p>Ten series under each family, ten ratings under each series — combine voltage, current and application freely.</p></div>
+    <div class="bento">
+      {% for f in fams %}<a href="/en/products/{{ f.id }}/"><span class="no">{{ '%02d'|format(loop.index) }} / {{ f.n_products }} MODELS</span><h3>{{ f.name_en }}</h3><p>{{ f.desc }}</p><div class="tags">{% for s in f.subs[:3] %}<span>{{ s.name_en }}</span>{% endfor %}</div></a>{% endfor %}
+    </div>
+  </div>
+</section>
+<section class="sec alt">
+  <div class="wrap">
+    <div class="sec-hd"><div><span class="mono">SELECTED / 02</span><h2>Popular models</h2></div><a class="lnk" href="/en/products/">All 1000 models →</a></div>
+    <div class="pgrid">{% for p in featured %}{% include "_pcard.html" %}{% endfor %}</div>
+  </div>
+</section>
+<section class="sec">
+  <div class="wrap"><div class="cta-band"><div><h2>Send us your load profile</h2><p>Sizing sheet within 48 hours — voltage, current, cooling and interface included.</p></div><a class="btn" href="/en/contact/">Contact us</a></div></div>
+</section>
+{% endblock %}

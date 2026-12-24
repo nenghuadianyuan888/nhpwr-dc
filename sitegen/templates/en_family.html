@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block main %}
+<section class="phero"><div class="wrap phero-in"><div class="phero-txt">
+  <nav class="crumb"><a href="/en/">Home</a><i>/</i><a href="/en/products/">Products</a><i>/</i><span>{{ fam.name_en }}</span></nav>
+  <h1>{{ fam.name_en }}</h1><p class="lede">{{ fam.desc }}</p>
+  <div class="chips"><span>{{ fam.kw }}</span><span>{{ fam.n_products }} MODELS</span><span>10 SERIES</span></div>
+</div><figure class="phero-fig"><img src="{{ hero_img }}" alt="{{ fam.name_en }}"></figure></div></section>
+<div class="wrap" style="padding:48px 0 80px">
+  <div class="cards3">
+    {% for s in fam.subs %}<a class="acard" href="/en/products/{{ fam.id }}/"><span class="mono">{{ '%02d'|format(loop.index) }}</span><h3>{{ s.name_en }}</h3><p>{{ s.apps|join(' / ') }}</p><div class="meta"><span>10 models</span></div></a>{% endfor %}
+  </div>
+  <div class="sec-hd" style="margin:52px 0 22px"><div><span class="eyebrow-s">MODELS</span><h2 style="font-size:24px">All models</h2></div></div>
+  <div class="pgrid">{% for p in fam.products %}{% include "_pcard.html" %}{% endfor %}</div>
+</div>
+{% endblock %}

@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block main %}
+<section class="hero">
+  <div class="hero-rail">NENGHUA · DC POWER · JINAN</div>
+  <div class="wrap hero-in">
+    <div>
+      <span class="eyebrow mono">DC POWER SYSTEMS / 直流电源制造</span>
+      <h1>把电网的电，<br>变成工艺需要的<em>直流</em>。</h1>
+      <p class="lede">{{ site.company.name }}专注高压、大电流、程控、可编程与脉冲直流电源。1 kV–500 kV、10 mA–30 kA，从实验室机架到 30 kA 电解整流机组，按工况定制、按标准验收。</p>
+      <div class="hero-cta">
+        <a class="btn" href="/products/">浏览产品体系 →</a>
+        <a class="btn ghost" href="/contact/">获取选型计算书</a>
+      </div>
+      <div class="hero-kpi">
+        <div><b>1 kV–500 kV</b><span>VOLTAGE</span></div>
+        <div><b>30 kA</b><span>CURRENT</span></div>
+        <div><b>0.05%</b><span>REGULATION</span></div>
+        <div><b>1000+</b><span>MODELS</span></div>
+      </div>
+    </div>
+    <figure class="hero-fig">
+      <div class="ring"></div>
+      <img src="{{ hero_img }}" alt="高压直流电源机柜">
+    </figure>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <div class="sec-hd">
+      <div><span class="mono">PRODUCT MAP / 01</span><h2>十个产品大类，覆盖直流供电全场景</h2></div>
+      <p>每个大类下设 10 个系列，每个系列 10 个型号，电压、电流与场景可按项目组合。</p>
+    </div>
+    <div class="bento">
+      {% for f in fams %}
+      <a href="/products/{{ f.id }}/">
+        <span class="no">{{ '%02d'|format(loop.index) }} / {{ f.n_products }} MODELS</span>
+        <h3>{{ f.name }}</h3>
+        <p>{{ f.desc }}</p>
+        <div class="tags">{% for s in f.subs[:3] %}<span>{{ s.name }}</span>{% endfor %}</div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="sec alt">
+  <div class="wrap">
+    <div class="sec-hd">
+      <div><span class="mono">SELECTED / 02</span><h2>常用机型</h2></div>
+      <a class="lnk" href="/products/">全部 1000 个型号 →</a>
+    </div>
+    <div class="pgrid">
+      {% for p in featured %}{% include "_pcard.html" %}{% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="sec dark2">
+  <div class="wrap">
+    <div class="sec-hd">
+      <div><span class="mono">INDUSTRIES / 03</span><h2>按应用行业选方案</h2></div>
+      <p>20 个行业的工艺差异决定了电源的电压等级、纹波、保护与防护要求。</p>
+    </div>
+    <div class="inds" style="background:var(--line);border-color:var(--line)">
+      {% for i in inds %}
+      <a href="/solutions/{{ i.id }}/" style="background:#0B1116"><b style="color:#fff">{{ i.name }}</b><span style="color:var(--txt-3)">{{ i.demand }}</span></a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="band"><div class="wrap band-in">
+  <div><b>1000+</b><span>MODELS</span></div>
+  <div><b>20</b><span>INDUSTRIES</span></div>
+  <div><b>48 h</b><span>SIZING SHEET</span></div>
+  <div><b>FAT</b><span>TEST REPORT</span></div>
+</div></section>
+
+<section class="sec">
+  <div class="wrap">
+    <div class="sec-hd">
+      <div><span class="mono">CASES / 04</span><h2>现场交付</h2></div>
+      <a class="lnk" href="/cases/">1000 个案例 →</a>
+    </div>
+    <div class="cards3">
+      {% for c in cases %}
+      <a class="acard" href="/cases/{{ c.industry }}/{{ c.slug }}/">
+        <span class="mono">{{ c.industry_name }} · {{ c.year }}</span>
+        <h3>{{ c.title }}</h3>
+        <p>{{ c.city }} · 容量 {{ c.power }} · 交付 {{ c.days }} 天</p>
+        <div class="meta"><span>{{ c.models[0][0] }}</span><span>查看详情 →</span></div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="sec alt">
+  <div class="wrap">
+    <div class="sec-hd">
+      <div><span class="mono">KNOWLEDGE / 05</span><h2>技术文章</h2></div>
+      <a class="lnk" href="/news/">1000 篇技术笔记 →</a>
+    </div>
+    <div class="cards3">
+      {% for a in arts %}
+      <a class="acard" href="/news/{{ a.type }}/{{ a.slug }}/">
+        <span class="mono">{{ a.type_name }}</span>
+        <h3>{{ a.title }}</h3>
+        <p>{{ a.family_name }} · 阅读 {{ a.views }}</p>
+        <div class="meta"><span>{{ a.topic }}</span><span>阅读 →</span></div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <div class="cta-band">
+      <div><h2>把工况发给我们，48 小时出选型方案</h2><p>负载类型、电压电流曲线、环境条件、安装空间——四项信息即可启动计算。</p></div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap"><a class="btn" href="/contact/">提交需求</a><a class="btn ghost" href="tel:{{ site.tel }}">{{ site.tel }}</a></div>
+    </div>
+  </div>
+</section>
+{% endblock %}

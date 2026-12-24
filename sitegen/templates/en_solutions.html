@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block main %}
+<section class="phero"><div class="wrap phero-in"><div class="phero-txt">
+  <nav class="crumb"><a href="/en/">Home</a><i>/</i><span>Solutions</span></nav>
+  <h1>DC power by industry</h1>
+  <p class="lede">Twenty industries, each with its own voltage class, ripple target and protection requirement.</p>
+  <div class="chips"><span>20 INDUSTRIES</span><span>1000 MODELS</span></div>
+</div><figure class="phero-fig"><img src="{{ hero_img }}" alt="Solutions"></figure></div></section>
+<div class="wrap" style="padding:48px 0 80px"><div class="cards3">
+{% for i in inds %}<a class="acard" href="/en/solutions/{{ i.id }}/"><span class="mono">{{ '%02d'|format(loop.index) }} · {{ i.name_en }}</span><h3>{{ i.name_en }}</h3><p>{{ i.demand }}</p><div class="meta"><span>{{ i.fam_en }}</span><span>View →</span></div></a>{% endfor %}
+</div></div>
+{% endblock %}

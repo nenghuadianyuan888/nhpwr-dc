@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block main %}
+<section class="phero">
+  <div class="wrap phero-in">
+    <div class="phero-txt">
+      <nav class="crumb"><a href="/">首页</a><i>/</i><a href="/cases/">应用案例</a><i>/</i><a href="/cases/{{ c.industry }}/">{{ c.industry_name }}</a><i>/</i><span>{{ c.city }}</span></nav>
+      <h1>{{ c.title }}</h1>
+      <p class="lede">{{ body.overview }}</p>
+      <div class="chips"><span>{{ c.industry_name }}</span><span>{{ c.year }}</span><span>{{ c.power }}</span><span>{{ c.days }} 天交付</span></div>
+    </div>
+    <figure class="phero-fig"><img src="{{ hero_img }}" alt="{{ c.title }}"></figure>
+  </div>
+</section>
+<div class="wrap split">
+  <article class="prose">
+    <h2>项目背景</h2><p>{{ body.overview }}</p>
+    <h2>难点与约束</h2><p>{{ body.diff }}</p>
+    <h2>方案设计</h2><p>{{ body.solution }}</p>
+    <table><tbody>
+      {% for m in c.models %}<tr><th>{{ m[0] }}</th><td><a href="{{ m[3] }}">{{ m[1] }}</a></td></tr>{% endfor %}
+      <tr><th>系统容量</th><td>{{ c.power }}</td></tr>
+      <tr><th>交付周期</th><td>{{ c.days }} 天（含工厂测试）</td></tr>
+    </tbody></table>
+    <h2>运行效果</h2><p>{{ body.result }}</p>
+    <div class="note">“{{ body.quote }}”<br><span style="font-size:13px;color:#65717B">—— {{ c.city }}{{ c.client }} 设备负责人</span></div>
+    <h2>交付与服务</h2><p>{{ body.service }}</p>
+    <div class="cta-band" style="margin-top:36px"><div><h2 style="font-size:22px">类似工况？</h2><p>把您的工艺参数发给我们，可复用同类项目的配置与调试经验。</p></div><a class="btn" href="/contact/">咨询方案 →</a></div>
+  </article>
+  <aside class="aside">
+    <div class="panel"><h4>项目信息 / PROJECT</h4>
+      <div class="kv"><span>行业</span><b>{{ c.industry_name }}</b></div>
+      <div class="kv"><span>地点</span><b>{{ c.city }}</b></div>
+      <div class="kv"><span>年份</span><b>{{ c.year }}</b></div>
+      <div class="kv"><span>容量</span><b>{{ c.power }}</b></div>
+      <div class="kv"><span>周期</span><b>{{ c.days }} 天</b></div>
+    </div>
+    <div class="panel"><h4>同行业案例</h4>{% for x in related %}<div class="kv"><span>{{ x.city }}</span><b><a href="/cases/{{ x.industry }}/{{ x.slug }}/">{{ x.models[0][0] }} →</a></b></div>{% endfor %}</div>
+    <div class="cta-panel"><h4>获取选型方案</h4><p>同类项目配置与报价，48 小时内反馈。</p><a class="btn" href="/contact/">提交需求 →</a></div>
+  </aside>
+</div>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block main %}
+<section class="phero"><div class="wrap phero-in"><div class="phero-txt">
+  <nav class="crumb"><a href="/en/">Home</a><i>/</i><span>Products</span></nav>
+  <h1>DC power supplies: 10 families, 100 series, 1000 models</h1>
+  <p class="lede">From 1 kW laboratory units to 6 MW electrolysis rectifiers. Every model is available with custom voltage, current, communication and enclosure options.</p>
+  <div class="chips"><span>1 kV–500 kV</span><span>10 mA–30 kA</span><span>1000 MODELS</span></div>
+</div><figure class="phero-fig"><img src="{{ hero_img }}" alt="DC power supplies"></figure></div></section>
+<div class="wrap" style="padding:56px 0 80px">
+{% for f in fams %}
+<div style="margin-bottom:52px">
+  <div class="sec-hd" style="margin-bottom:24px"><div><span class="eyebrow-s">{{ '%02d'|format(loop.index) }} / {{ f.n_products }} MODELS</span><h2 style="font-size:26px"><a href="/en/products/{{ f.id }}/">{{ f.name_en }}</a></h2></div><p style="color:#65717B">{{ f.desc }}</p></div>
+  <div class="pgrid">{% for p in f.preview %}{% include "_pcard.html" %}{% endfor %}</div>
+  <div style="margin-top:14px"><a class="lnk" style="color:#12A594" href="/en/products/{{ f.id }}/">View family →</a></div>
+</div>
+{% endfor %}
+</div>
+{% endblock %}

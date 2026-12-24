@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block main %}
+<section class="phero">
+  <div class="wrap phero-in">
+    <div class="phero-txt">
+      <nav class="crumb"><a href="/">首页</a><i>/</i><a href="/products/">产品中心</a><i>/</i><a href="/products/{{ fam.id }}/">{{ fam.name }}</a><i>/</i><span>{{ sub.name }}</span></nav>
+      <h1>{{ page.h1 }}</h1>
+      <p class="lede">{{ intro[0] }}</p>
+      <div class="chips"><span>{{ sub.v_range }}</span><span>{{ sub.i_range }}</span><span>10 MODELS</span></div>
+    </div>
+    <figure class="phero-fig"><img src="{{ hero_img }}" alt="{{ sub.name }}"></figure>
+  </div>
+</section>
+
+<div class="wrap split">
+  <div>
+    <div class="prose">
+      <h2>{{ sub.name }}选型概览</h2>
+      {% for t in intro %}<p>{{ t }}</p>{% endfor %}
+      <ul class="bul">{% for t in points %}<li>{{ t }}</li>{% endfor %}</ul>
+    </div>
+
+    <div class="sec-hd" style="margin:40px 0 22px">
+      <div><span class="eyebrow-s">MODELS / 10</span><h2 style="font-size:24px">{{ sub.name }}全部型号</h2></div>
+    </div>
+    <div class="pgrid">{% for p in products %}{% include "_pcard.html" %}{% endfor %}</div>
+
+    <div class="prose" style="margin-top:44px">
+      <h2>典型配置与验收</h2>
+      <table><tbody>{% for k,v in table %}<tr><th>{{ k }}</th><td>{{ v }}</td></tr>{% endfor %}</tbody></table>
+      <p class="note">{{ note }}</p>
+
+      <h2>常见问题</h2>
+      <div class="faq">{% for q,a in faqs %}<details><summary>{{ q }}</summary><p>{{ a }}</p></details>{% endfor %}</div>
+    </div>
+  </div>
+
+  <aside class="aside">
+    <div class="panel">
+      <h4>{{ fam.name }} 系列</h4>
+      {% for s in fam.subs %}
+      <div class="kv"><span>{{ '%02d'|format(loop.index) }}</span><b><a href="/products/{{ fam.id }}/{{ s.slug }}/" {% if s.slug==sub.slug %}style="color:#12A594"{% endif %}>{{ s.name }}</a></b></div>
+      {% endfor %}
+    </div>
+    <div class="cta-panel">
+      <h4>按工况定制</h4>
+      <p>电压、电流、通信协议、防护等级均可按项目调整，提供技术协议与出厂测试报告。</p>
+      <a class="btn" href="/contact/">提交需求 →</a>
+    </div>
+    <div class="panel">
+      <h4>相关行业方案</h4>
+      {% for i in inds %}<div class="kv"><span>{{ i.name }}</span><b><a href="/solutions/{{ i.id }}/">查看 →</a></b></div>{% endfor %}
+    </div>
+  </aside>
+</div>
+{% endblock %}

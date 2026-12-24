@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block main %}
+<section class="phero"><div class="wrap phero-in"><div class="phero-txt">
+  <nav class="crumb"><a href="/en/">Home</a><i>/</i><span>Cases</span></nav>
+  <h1>Applications and case studies</h1>
+  <p class="lede">Selected DC power projects across 20 industries — load profile, configuration and measured results.</p>
+  <div class="chips"><span>{{ cases|length }} CASES</span><span>2016–2025</span></div>
+</div><figure class="phero-fig"><img src="{{ hero_img }}" alt="DC power projects"></figure></div></section>
+<div class="wrap" style="padding:48px 0 80px"><div class="cards3">
+{% for c in cases %}<a class="acard" href="/en/cases/{{ c.industry }}/{{ c.slug }}/"><span class="mono">{{ c.industry_en }} · {{ c.year }}</span><h3>{{ c.title }}</h3><p>{{ c.power }} · {{ c.models[0][0] }}</p><div class="meta"><span>{{ c.city }}</span><span>Read →</span></div></a>{% endfor %}
+</div></div>
+{% endblock %}

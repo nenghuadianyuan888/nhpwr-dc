@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block main %}
+<section class="phero"><div class="wrap phero-in"><div class="phero-txt">
+  <nav class="crumb"><a href="/en/">Home</a><i>/</i><a href="/en/solutions/">Solutions</a><i>/</i><span>{{ ind.name_en }}</span></nav>
+  <h1>{{ ind.name_en }} DC power solutions</h1>
+  <p class="lede">{{ ind.demand }}. Power supplies for this industry are specified against the process, not against a generic catalogue.</p>
+  <div class="chips"><span>{{ ind.fam_en }}</span><span>{{ cases|length }} CASES</span></div>
+</div><figure class="phero-fig"><img src="{{ hero_img }}" alt="{{ ind.name_en }}"></figure></div></section>
+<div class="wrap" style="padding:48px 0 80px">
+  <div class="sec-hd"><div><span class="eyebrow-s">PRODUCTS</span><h2 style="font-size:24px">Matching products</h2></div></div>
+  <div class="pgrid">{% for p in products %}{% include "_pcard.html" %}{% endfor %}</div>
+  <div class="sec-hd" style="margin:44px 0 22px"><div><span class="eyebrow-s">CASES</span><h2 style="font-size:24px">Projects</h2></div></div>
+  <div class="cards3">{% for c in cases %}<a class="acard" href="/en/cases/{{ c.industry }}/{{ c.slug }}/"><span class="mono">{{ c.city }} · {{ c.year }}</span><h3>{{ c.title }}</h3><p>{{ c.power }}</p><div class="meta"><span>Read →</span></div></a>{% endfor %}</div>
+</div>
+{% endblock %}

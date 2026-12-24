@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block main %}
+<section class="phero">
+  <div class="wrap phero-in">
+    <div class="phero-txt">
+      <nav class="crumb"><a href="/">首页</a><i>/</i><a href="/news/">技术文章</a><i>/</i><span>{{ type.name }}</span></nav>
+      <h1>{{ type.name }}：{{ type.desc }}</h1>
+      <p class="lede">共 {{ arts|length }} 篇{{ type.name }}，按产品大类与电压等级分类，可直接对照现场工况查阅。</p>
+      <div class="chips">{% for t in types %}<span>{{ t.name }}</span>{% endfor %}</div>
+    </div>
+    <figure class="phero-fig"><img src="{{ hero_img }}" alt="{{ type.name }}"></figure>
+  </div>
+</section>
+<div class="wrap" style="padding:44px 0 80px">
+  <div class="qnav" style="padding:0 0 24px">{% for t in types %}<a href="/news/{{ t.id }}/" {% if t.id==type.id %}class="on"{% endif %}>{{ t.name }}</a>{% endfor %}</div>
+  <div class="cards3">{% for a in arts %}<a class="acard" href="/news/{{ a.type }}/{{ a.slug }}/"><span class="mono">{{ a.family_name }} · {{ a.topic }}</span><h3>{{ a.title }}</h3><p>阅读 {{ a.views }}</p><div class="meta"><span>{{ a.type_name }}</span><span>阅读 →</span></div></a>{% endfor %}</div>
+</div>
+{% endblock %}

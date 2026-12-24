@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block main %}
+<section class="phero">
+  <div class="wrap phero-in">
+    <div class="phero-txt">
+      <nav class="crumb"><a href="/">首页</a><i>/</i><span>应用案例</span></nav>
+      <h1>应用案例：20 个行业、1000 个直流电源交付现场</h1>
+      <p class="lede">从电解铝 30 kA 整流机组，到半导体车间的低纹波偏压；从军工宽温电源，到储能簇双向充放电——每个案例都记录了工况、方案配置与运行数据。</p>
+      <div class="chips"><span>20 INDUSTRIES</span><span>1000 CASES</span><span>2016–2025</span></div>
+    </div>
+    <figure class="phero-fig"><img src="{{ hero_img }}" alt="应用案例"></figure>
+  </div>
+</section>
+<div class="wrap" style="padding:48px 0 80px">
+  <div class="qnav" style="padding:0 0 26px">{% for i in inds %}<a href="/cases/{{ i.id }}/">{{ i.name }}</a>{% endfor %}</div>
+  <div class="cards3">
+    {% for c in cases %}<a class="acard" href="/cases/{{ c.industry }}/{{ c.slug }}/">
+      <span class="mono">{{ c.industry_name }} · {{ c.city }}</span><h3>{{ c.title }}</h3>
+      <p>容量 {{ c.power }} · 交付 {{ c.days }} 天 · {{ c.models[0][0] }}</p>
+      <div class="meta"><span>{{ c.year }}</span><span>查看详情 →</span></div></a>{% endfor %}
+  </div>
+  <div class="cta-band" style="margin-top:44px"><div><h2>想看同行业案例？</h2><p>按行业查看完整的工况、配置与运行数据。</p></div><a class="btn" href="/solutions/">按行业浏览 →</a></div>
+</div>
+{% endblock %}

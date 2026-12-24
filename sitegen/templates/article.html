@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block main %}
+<section class="phero">
+  <div class="wrap phero-in">
+    <div class="phero-txt">
+      <nav class="crumb"><a href="/">首页</a><i>/</i><a href="/news/">技术文章</a><i>/</i><a href="/news/{{ a.type }}/">{{ a.type_name }}</a><i>/</i><span>{{ a.topic }}</span></nav>
+      <h1>{{ a.title }}</h1>
+      <p class="lede">{{ body.lead }}</p>
+      <div class="chips"><span>{{ a.type_name }}</span><span>{{ a.family_name }}</span><span>{{ a.topic }}</span></div>
+    </div>
+    <figure class="phero-fig"><img src="{{ hero_img }}" alt="{{ a.topic }}"></figure>
+  </div>
+</section>
+<div class="wrap split">
+  <article class="prose">
+    <p class="note">导读：{{ body.lead }}</p>
+    {% for h,t in body.sections %}<h2>{{ h }}</h2><p>{{ t }}</p>{% endfor %}
+    <h2>常见问题</h2>
+    <div class="faq">{% for q,x in body.faqs %}<details><summary>{{ q }}</summary><p>{{ x }}</p></details>{% endfor %}</div>
+    <h2>相关型号</h2>
+    <p>与本文工况接近的机型：<a href="{{ body.product.url }}" style="color:#12A594">{{ body.product.name }}（{{ body.product.model }}）</a>，也可从<a href="/products/{{ a.family }}/" style="color:#12A594">{{ a.family_name }}</a>大类中按电压电流筛选。</p>
+    <div class="cta-band" style="margin-top:36px"><div><h2 style="font-size:22px">需要针对工况的技术建议？</h2><p>把负载、电压电流与现场条件告诉我们，工程师给出书面方案。</p></div><a class="btn" href="/contact/">咨询工程师 →</a></div>
+  </article>
+  <aside class="aside">
+    <div class="panel"><h4>文章信息 / NOTE</h4>
+      <div class="kv"><span>分类</span><b>{{ a.type_name }}</b></div>
+      <div class="kv"><span>产品大类</span><b>{{ a.family_name }}</b></div>
+      <div class="kv"><span>关键词</span><b>{{ a.topic }}</b></div>
+      <div class="kv"><span>阅读</span><b>{{ a.views }}</b></div>
+    </div>
+    <div class="cta-panel"><h4>选型手册</h4><p>提供 {{ a.family_name }} 的完整参数与配置清单。</p><a class="btn" href="/products/{{ a.family }}/">查看产品 →</a></div>
+    <div class="panel"><h4>同类型文章</h4>{% for x in related %}<div class="kv"><span>{{ x.topic }}</span><b><a href="/news/{{ x.type }}/{{ x.slug }}/">阅读 →</a></b></div>{% endfor %}</div>
+  </aside>
+</div>
+{% endblock %}

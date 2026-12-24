@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block main %}
+<section class="phero">
+  <div class="wrap phero-in">
+    <div class="phero-txt">
+      <nav class="crumb"><a href="/">首页</a><i>/</i><span>解决方案</span></nav>
+      <h1>按应用行业选直流电源方案</h1>
+      <p class="lede">20 个行业的工艺差异，决定电源的电压等级、纹波、保护速度与防护形式。先看行业对电源的真实要求，再定系列与型号。</p>
+      <div class="chips"><span>20 INDUSTRIES</span><span>1000 CASES</span><span>1000 MODELS</span></div>
+    </div>
+    <figure class="phero-fig"><img src="{{ hero_img }}" alt="行业解决方案"></figure>
+  </div>
+</section>
+<div class="wrap" style="padding:48px 0 80px">
+  <div class="cards3">
+    {% for i in inds %}<a class="acard" href="/solutions/{{ i.id }}/">
+      <span class="mono">{{ '%02d'|format(loop.index) }} · {{ i.name_en }}</span>
+      <h3>{{ i.name }}</h3>
+      <p>{{ i.demand }}</p>
+      <div class="meta"><span>{{ i.fam }}</span><span>查看方案 →</span></div></a>{% endfor %}
+  </div>
+</div>
+{% endblock %}

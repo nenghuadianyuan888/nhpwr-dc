@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block main %}
+<section class="phero">
+  {% if hero_scene %}<div class="phero-fig none"></div>{% endif %}
+  <div class="wrap phero-in">
+    <div class="phero-txt">
+      <nav class="crumb"><a href="/">首页</a><i>/</i><a href="/products/">产品中心</a><i>/</i><span>{{ fam.name }}</span></nav>
+      <h1>{{ page.h1 }}</h1>
+      <p class="lede">{{ fam.desc }}</p>
+      <div class="chips"><span>{{ fam.n_products }} MODELS</span><span>10 SERIES</span><span>{{ fam.kw }}</span></div>
+    </div>
+    <figure class="phero-fig"><img src="{{ hero_img }}" alt="{{ fam.name }}"></figure>
+  </div>
+</section>
+
+<div class="wrap split">
+  <div>
+    <div class="sec-hd" style="margin:44px 0 24px">
+      <div><span class="eyebrow-s">SERIES / 10</span><h2 style="font-size:26px">{{ fam.name }}系列</h2></div>
+      <p style="color:#65717B">按电压等级与典型工艺划分，点击进入该系列的 10 个型号。</p>
+    </div>
+    <div class="cards3">
+      {% for s in fam.subs %}
+      <a class="acard" href="/products/{{ fam.id }}/{{ s.slug }}/">
+        <span class="mono">{{ '%02d'|format(loop.index) }} · {{ s.v_range }}</span>
+        <h3>{{ s.name }}</h3>
+        <p>{{ s.desc }}</p>
+        <div class="meta"><span>{{ s.apps|join(' / ') }}</span><span>10 个型号 →</span></div>
+      </a>
+      {% endfor %}
+    </div>
+
+    <div class="sec-hd" style="margin:56px 0 24px">
+      <div><span class="eyebrow-s">POPULAR</span><h2 style="font-size:26px">常用型号</h2></div>
+      <a class="lnk" href="/products/{{ fam.id }}/" style="color:#12A594">全部 {{ fam.n_products }} 个 →</a>
+    </div>
+    <div class="pgrid">{% for p in featured %}{% include "_pcard.html" %}{% endfor %}</div>
+
+    <div class="prose" style="margin-top:48px">
+      <h2>{{ fam.name }}怎么选</h2>
+      {% for t in fam.intro %}<p>{{ t }}</p>{% endfor %}
+      <h3>技术路线</h3>
+      <ul class="bul">{% for t in fam.tech %}<li>{{ t }}</li>{% endfor %}</ul>
+      <h3>验收要点</h3>
+      <p>{{ fam.accept }}</p>
+    </div>
+  </div>
+
+  <aside class="aside">
+    <div class="panel">
+      <h4>产品大类 / FAMILY</h4>
+      {% for f in all_fams %}
+      <div class="kv"><span>{{ '%02d'|format(loop.index) }}</span><b><a href="/products/{{ f.id }}/" {% if f.id==fam.id %}style="color:#12A594"{% endif %}>{{ f.name }}</a></b></div>
+      {% endfor %}
+    </div>
+    <div class="cta-panel">
+      <h4>需要选型帮助？</h4>
+      <p>把负载类型与电压电流要求发给我们，工程师按工况推荐系列与型号。</p>
+      <a class="btn" href="/contact/">联系工程师 →</a>
+    </div>
+    <div class="panel">
+      <h4>客服微信</h4>
+      <div class="qr-mini"><img src="/assets/img/ui/wechat-qr.png" alt="微信二维码"><div><b>{{ site.mobile }}</b><p class="dim" style="font-size:12px;margin:4px 0 0">8:00–20:00 在线</p></div></div>
+    </div>
+  </aside>
+</div>
+{% endblock %}

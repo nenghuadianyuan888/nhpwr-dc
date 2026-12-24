@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block main %}
+<section class="phero"><div class="wrap phero-in"><div class="phero-txt">
+  <nav class="crumb"><a href="/en/">Home</a><i>/</i><span>Contact</span></nav>
+  <h1>Talk to an engineer</h1>
+  <p class="lede">Send load type, voltage and current, site conditions and enclosure limits — we reply with a sizing sheet within 48 hours.</p>
+  <div class="chips"><span>2 h response</span><span>FAT report</span><span>Spare parts</span></div>
+</div><figure class="phero-fig"><img src="{{ hero_img }}" alt="Contact"></figure></div></section>
+<div class="wrap" style="padding:48px 0 80px">
+  <div class="contact-grid">
+    <div class="cc"><span class="mono">TEL</span><b>{{ site.tel }}</b><p class="dim">Mon–Sat 8:00–18:00 (GMT+8)</p></div>
+    <div class="cc"><span class="mono">WHATSAPP</span><b style="font-size:16px">{{ site.whatsapp }}</b><p class="dim">Technical support</p></div>
+    <div class="cc"><span class="mono">EMAIL</span><b style="font-size:16px">{{ site.email }}</b><p class="dim">Drawings and agreements</p></div>
+  </div>
+  <div class="split"><div class="prose">
+    <h2>What to include</h2>
+    <ul class="bul"><li>Load type and rated voltage / current</li><li>Inrush at start-up and switching</li><li>Ripple and regulation requirements</li><li>Communication protocol</li><li>Site conditions: temperature, dust, altitude</li><li>Enclosure form and IP rating</li></ul>
+    <h2>Address</h2><p>{{ site.company.addr }}, Jinan, Shandong, China</p>
+  </div>
+  <aside class="aside"><div class="panel"><h4>WECHAT</h4><div class="qr-mini"><img src="/assets/img/ui/wechat-qr.png" alt="WeChat QR"><div><b>{{ site.mobile }}</b></div></div></div>
+  <div class="cta-panel"><h4>English / 中文</h4><p>Both languages supported.</p><a class="btn" href="/contact/">中文页面 →</a></div></aside></div>
+</div>
+{% endblock %}
