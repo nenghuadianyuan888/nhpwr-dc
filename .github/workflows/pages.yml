@@ -23,34 +23,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Fix footer counters and copyright
+      - name: Prepare artifact (footer, product images, responsive css)
         run: |
-          python3 - <<'PY'
-          import os, re
-          zh = open('sitemap.xml', encoding='utf-8').read().count('<url>')
-          en = open('sitemap-en.xml', encoding='utf-8').read().count('<url>')
-          c1 = re.compile(r"(?:\u00a9|&#169;) (\d{4}) \{&#39;name&#39;: &#39;([^&]*)&#39;[^<]*\} \u00b7 \u9c81ICP\u590700000000\u53f7")
-          c2 = re.compile(r"(?:\u00a9|&#169;) (\d{4}) \{&#39;name&#39;: &#39;([^&]*)&#39;[^<]*\}")
-          s1 = re.compile(r'(<a href="/sitemap\.xml">sitemap\.xml</a><span class="dim">)[^<]*(</span>)')
-          s2 = re.compile(r'(<a href="/sitemap-en\.xml">sitemap-en\.xml</a><span class="dim">)[^<]*(</span>)')
-          patched = 0
-          for base, _dirs, files in os.walk('.'):
-              for f in files:
-                  if not f.endswith('.html'):
-                      continue
-                  p = os.path.join(base, f)
-                  src = open(p, encoding='utf-8').read()
-                  out = src
-                  rights = 'All rights reserved' if (os.sep + 'en' + os.sep) in p else '\u4fdd\u7559\u6240\u6709\u6743\u5229'
-                  out = c1.sub(lambda m: '\u00a9 %s %s \u00b7 %s' % (m.group(1), m.group(2), rights), out)
-                  out = c2.sub(lambda m: '\u00a9 %s %s' % (m.group(1), m.group(2)), out)
-                  out = s1.sub(lambda m: m.group(1) + str(zh) + ' URLs' + m.group(2), out)
-                  out = s2.sub(lambda m: m.group(1) + str(en) + ' URLs' + m.group(2), out)
-                  if out != src:
-                      open(p, 'w', encoding='utf-8').write(out)
-                      patched += 1
-          print('footer patched: %d files, zh=%d en=%d' % (patched, zh, en))
-          PY
+          python3 -m pip install --quiet pillow
+          python3 .github/scripts/fix_footer.py .
+          python3 .github/scripts/normalize_images.py .
+          cat .github/scripts/extra.css >> assets/css/site.css
+          ls -la assets/css/site.css
 
       - uses: actions/configure-pages@v5
         with:
