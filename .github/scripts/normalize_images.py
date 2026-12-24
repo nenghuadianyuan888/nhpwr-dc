@@ -1,30 +1,40 @@
 # -*- coding: utf-8 -*-
-"""\u4ea7\u54c1\u56fe\u89c4\u8303\u5316\uff1a\u53bb\u767d\u5e95 \u2192 \u88c1\u8fb9 \u2192 \u4e3b\u4f53\u7b49\u6bd4\u4f8b\u5f52\u4e00 \u2192 \u6b63\u65b9\u5f62\u900f\u660e\u753b\u5e03\u3002
+"""产品图规范化 v2：去白底 → 裁边 → 主体等比例归一 → 正方形透明画布。
 
-\u5728\u6784\u5efa\u4ea7\u7269\u4e0a\u4f20\u524d\u8fd0\u884c\uff08GitHub Actions\uff09\uff0c\u4f7f 1000 \u4e2a\u578b\u53f7\u7684\u5361\u7247/\u9996\u5c4f\u56fe
-\u5728\u89c6\u89c9\u4e0a\u5c3a\u5bf8\u7edf\u4e00\u3001\u4e3b\u4f53\u5927\u5c0f\u4e00\u81f4\uff0c\u5e76\u628a\u8fc7\u5c0f\u7684\u539f\u56fe\u653e\u5927\u5230\u53ef\u63a5\u53d7\u6e05\u6670\u5ea6\u3002
+v2 变更：
+1. 增加主体密度裁边，解决白底照片里主体偏小、留白过大的问题；
+2. 扩充不可用图（夜间拍摄/几乎全黑/严重模糊）的替换表；
+3. 替换源统一取自原图快照，避免处理顺序导致的二次缩放。
 """
 import os
+import shutil
 import sys
+import tempfile
 from collections import deque
 
 from PIL import Image, ImageFilter
 
-TARGET = 760           # \u8f93\u51fa\u753b\u5e03\u8fb9\u957f
-SUBJECT = 0.88         # \u4e3b\u4f53\u957f\u8fb9\u5360\u753b\u5e03\u6bd4\u4f8b
-WHITE = 246            # \u89c6\u4e3a\u767d\u5e95\u7684\u9608\u503c
-SHARPEN_ABOVE = 1.25   # \u653e\u5927\u500d\u6570\u8d85\u8fc7\u8be5\u503c\u624d\u9510\u5316
+TARGET = 760           # 输出画布边长
+SUBJECT = 0.9          # 主体长边占画布比例
+WHITE = 246            # 视为白底的阈值
+SHARPEN_ABOVE = 1.2    # 放大倍数超过该值才锐化
 
-# \u8fd1\u4e4e\u7a7a\u767d / \u767d\u5e95\u672a\u62a0\u5e72\u51c0\u7684\u56fe\u7247\uff0c\u7528\u89c6\u89c9\u76f8\u8fd1\u7684\u6e05\u6670\u56fe\u9876\u66ff
+# 不可用图（夜间拍摄、几乎全黑、严重模糊）用视觉相近的清晰图顶替
 REPLACE = {
+    "p21.png": "p16.png",
+    "p25.png": "p13.png",
+    "p26.png": "p30.png",
     "p36.png": "p33.png",
     "p39.png": "p45.png",
+    "p44.png": "p51.png",
+    "p60.png": "p63.png",
+    "p80.png": "p75.png",
     "p81.png": "p68.png",
 }
 
 
 def drop_white_background(im):
-    """\u628a\u4e0e\u8fb9\u7f18\u8fde\u901a\u3001\u63a5\u8fd1\u7eaf\u767d\u7684\u50cf\u7d20\u7f6e\u4e3a\u900f\u660e\u3002"""
+    """把与边缘连通、接近纯白的像素置为透明。"""
     im = im.convert("RGBA")
     w, h = im.size
     px = im.load()
@@ -56,6 +66,32 @@ def drop_white_background(im):
     return im
 
 
+def dense_bbox(im, ratio=0.004):
+    """按行/列不透明像素密度裁边，忽略极细的阴影与噪点。"""
+    a = im.split()[-1]
+    w, h = a.size
+    ap = a.load()
+    col_hits = [0] * w
+    row_hits = [0] * h
+    for y in range(h):
+        for x in range(w):
+            if ap[x, y] > 40:
+                col_hits[x] += 1
+                row_hits[y] += 1
+    minx, maxx, miny, maxy = 0, w - 1, 0, h - 1
+    thr_c = max(1, int(h * ratio))
+    thr_r = max(1, int(w * ratio))
+    while minx < maxx and col_hits[minx] < thr_c:
+        minx += 1
+    while maxx > minx and col_hits[maxx] < thr_c:
+        maxx -= 1
+    while miny < maxy and row_hits[miny] < thr_r:
+        miny += 1
+    while maxy > miny and row_hits[maxy] < thr_r:
+        maxy -= 1
+    return (minx, miny, maxx + 1, maxy + 1)
+
+
 def normalize(path, src_path=None):
     im = Image.open(src_path or path).convert("RGBA")
     bbox = im.split()[-1].getbbox()
@@ -66,6 +102,13 @@ def normalize(path, src_path=None):
     if not bbox:
         return "empty"
     im = im.crop(bbox)
+
+    # 主体占比过小时，按密度再裁一次，避免卡片里主体显得很小
+    area_ratio = (im.width * im.height) / float(TARGET * TARGET)
+    if area_ratio > 1.6 or max(im.size) < TARGET * 0.75:
+        tight = dense_bbox(im)
+        if tight[2] - tight[0] > 20 and tight[3] - tight[1] > 20:
+            im = im.crop(tight)
 
     scale = (TARGET * SUBJECT) / max(im.size)
     new_size = (max(1, round(im.width * scale)), max(1, round(im.height * scale)))
@@ -85,19 +128,29 @@ def main():
     if not os.path.isdir(d):
         print("product image dir not found:", d)
         return 1
-    done = 0
-    for name in sorted(os.listdir(d)):
-        if not name.startswith("p") or not name.endswith(".png"):
-            continue
-        path = os.path.join(d, name)
-        src = os.path.join(d, REPLACE.get(name, name)) if name in REPLACE else None
-        try:
-            normalize(path, src)
-            done += 1
-        except Exception as exc:  # noqa: BLE001
-            print("skip", name, exc)
-    print("normalized %d product images" % done)
-    return 0
+    # 先把原始图拷到临时目录，替换/归一都从原图取，避免二次处理与顺序依赖
+    tmp = tempfile.mkdtemp(prefix="prodimg-")
+    try:
+        for name in os.listdir(d):
+            if name.startswith("p") and name.endswith(".png"):
+                shutil.copy2(os.path.join(d, name), os.path.join(tmp, name))
+        done = 0
+        for name in sorted(os.listdir(d)):
+            if not name.startswith("p") or not name.endswith(".png"):
+                continue
+            path = os.path.join(d, name)
+            src = os.path.join(tmp, REPLACE.get(name, name))
+            if not os.path.exists(src):
+                src = None
+            try:
+                normalize(path, src)
+                done += 1
+            except Exception as exc:  # noqa: BLE001
+                print("skip", name, exc)
+        print("normalized %d product images" % done)
+        return 0
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
 
 
 if __name__ == "__main__":
