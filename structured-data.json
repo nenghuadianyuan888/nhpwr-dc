@@ -1,0 +1,14 @@
+{
+  "organization": "济南能华机电设备有限公司",
+  "url": "https://dc.nhpwr.com",
+  "schema_types": [
+    "Organization",
+    "WebSite",
+    "Product",
+    "Article",
+    "BreadcrumbList",
+    "FAQPage"
+  ],
+  "pages": 5504,
+  "updated": "2026-12-24"
+}
