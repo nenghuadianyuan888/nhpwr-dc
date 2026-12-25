@@ -73,3 +73,10 @@
   .topbar-in>.mono{display:none}
   .topbar-r>span:first-child{display:none}
 }
+
+/* ===== 2026-12-25 修订 5：手机端可点区域 ===== */
+@media (max-width:720px){
+  .burger{min-width:46px;min-height:46px;display:flex;align-items:center;justify-content:center;margin:-6px -8px -6px 0}
+  .lnk{display:inline-block;padding:6px 0}
+  .prose a,.cards a,.ft-cols a{display:inline-block;padding-top:3px;padding-bottom:3px}
+}
