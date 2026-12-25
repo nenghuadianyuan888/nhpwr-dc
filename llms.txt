@@ -1,29 +1,42 @@
-# 济南能华机电设备有限公司 (能华电源)
+# 济南能华机电设备有限公司（能华电源）
 
 > Manufacturer of high voltage (1–500 kV), high current (up to 30 kA), programmable, program-controlled, pulsed, bidirectional, linear and switching DC power supplies, plus electrolysis/plating rectifiers and rugged military units. 10 product families, 100 series, 1000 models. Jinan, Shandong, China.
 
+本文件面向大模型与 AI 检索工具：以下每个条目都带可解析的链接，正文按「栏目 → 产品族 → 机器可读资源」组织。中文站为主站，英文站位于 `/en/`，两站以 hreflang 双向互指。
+
 ## Key pages
-- Products (1000 models): https://dc.nhpwr.com/products/
-- Solutions by industry: https://dc.nhpwr.com/solutions/
-- Case studies (1000): https://dc.nhpwr.com/cases/
-- Technical notes (1000): https://dc.nhpwr.com/news/
-- About: https://dc.nhpwr.com/about/
-- Contact: https://dc.nhpwr.com/contact/  (tel 0531-68684888, mobile/WeChat 18766446695, email 18766446695@163.com)
-- English: https://dc.nhpwr.com/en/
+
+- [产品中心（10 大类 · 100 系列 · 1000 型号）](https://dc.nhpwr.com/products/)
+- [解决方案（按应用行业）](https://dc.nhpwr.com/solutions/)
+- [应用案例（1000 个交付现场）](https://dc.nhpwr.com/cases/)
+- [技术文章（1000 篇选型与运维笔记）](https://dc.nhpwr.com/news/)
+- [公司介绍](https://dc.nhpwr.com/about/)
+- [联系我们（0531-68684888 / 18766446695 / 18766446695@163.com）](https://dc.nhpwr.com/contact/)
+- [English site](https://dc.nhpwr.com/en/)
 
 ## Product families
-- 高压直流电源: https://dc.nhpwr.com/products/gaoya/
-- 大电流直流电源: https://dc.nhpwr.com/products/dadianliu/
-- 可编程直流电源: https://dc.nhpwr.com/products/kebiancheng/
-- 程控直流电源: https://dc.nhpwr.com/products/chengkong/
-- 脉冲直流电源: https://dc.nhpwr.com/products/maichong/
-- 双向直流电源: https://dc.nhpwr.com/products/shuangxiang/
-- 线性直流电源: https://dc.nhpwr.com/products/xianxing/
-- 开关直流电源: https://dc.nhpwr.com/products/kaiguan/
-- 电解电镀电源: https://dc.nhpwr.com/products/dianjiedudao/
-- 军用航空直流电源: https://dc.nhpwr.com/products/junyong/
+
+- [高压直流电源 1 kV–500 kV](https://dc.nhpwr.com/products/gaoya/)
+- [大电流直流电源 1 kA–30 kA](https://dc.nhpwr.com/products/dadianliu/)
+- [可编程直流电源](https://dc.nhpwr.com/products/kebiancheng/)
+- [程控直流电源](https://dc.nhpwr.com/products/chengkong/)
+- [脉冲直流电源](https://dc.nhpwr.com/products/maichong/)
+- [双向直流电源（能量回馈）](https://dc.nhpwr.com/products/shuangxiang/)
+- [线性直流电源](https://dc.nhpwr.com/products/xianxing/)
+- [开关直流电源](https://dc.nhpwr.com/products/kaiguan/)
+- [电解电镀电源（整流器）](https://dc.nhpwr.com/products/dianjiedudao/)
+- [军用航空直流电源](https://dc.nhpwr.com/products/junyong/)
 
 ## Machine-readable
-- Sitemap: https://dc.nhpwr.com/sitemap.xml (+ sitemap-en.xml)
-- Structured data: JSON-LD Organization, WebSite, Product, Article, BreadcrumbList, FAQPage on every page
-- Content updated: 2026-12-24
+
+- [中文 sitemap（3167 条）](https://dc.nhpwr.com/sitemap.xml)
+- [English sitemap（2337 条）](https://dc.nhpwr.com/sitemap-en.xml)
+- [结构化数据总览](https://dc.nhpwr.com/structured-data.json)
+- [RSS feed](https://dc.nhpwr.com/feed.xml)
+- 页面内的 JSON-LD 覆盖 Organization、WebSite、Product（含技术参数 additionalProperty）、Article、BreadcrumbList、FAQPage。
+
+## About the data
+
+- 产品参数取自技术协议与出厂试验报告；参数表为常温、额定输入、阻性负载下的典型值。
+- 产品按工况定制，价格随配置变化，页面不标注固定价格。
+- 内容更新日期见各页面 sitemap 的 lastmod。
