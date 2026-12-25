@@ -1,10 +1,13 @@
 # -*- coding: utf-8 -*-
-"""产品图规范化 v2：去白底 → 裁边 → 主体等比例归一 → 正方形透明画布。
+"""产品图规范化 v3：白底还原 → 连通域抠图 → 边缘软化 → 裁边 → 主体归一 → 透明画布。
 
-v2 变更：
-1. 增加主体密度裁边，解决白底照片里主体偏小、留白过大的问题；
-2. 扩充不可用图（夜间拍摄/几乎全黑/严重模糊）的替换表；
-3. 替换源统一取自原图快照，避免处理顺序导致的二次缩放。
+v3 变更（解决 v2 遗留的两个观感问题）：
+1. v2 直接对半透明 PNG 做阈值，导致主体发灰、边缘出现锯齿台阶；
+   现先按白底展平还原成不透明照片，再从四边泛洪抠白底，主体恢复实心；
+2. alpha 边缘做 1 像素高斯软化，去掉硬台阶；
+3. 保留 v2 的不可用图替换表与主体 90% 归一。
+
+注意：本脚本应当对未处理的原图运行（工作流从 source 分支取回 site/assets/img/product）。
 """
 import os
 import shutil
@@ -16,8 +19,10 @@ from PIL import Image, ImageFilter
 
 TARGET = 760           # 输出画布边长
 SUBJECT = 0.9          # 主体长边占画布比例
-WHITE = 246            # 视为白底的阈值
-SHARPEN_ABOVE = 1.2    # 放大倍数超过该值才锐化
+WHITE = 250            # 展平/抠图用的白底参考值
+TOL = 16               # 白底容差
+SOFTEN = 1.1           # alpha 边缘高斯半径
+SHARPEN_ABOVE = 1.15   # 放大倍数超过该值才锐化
 
 # 不可用图（夜间拍摄、几乎全黑、严重模糊）用视觉相近的清晰图顶替
 REPLACE = {
@@ -33,121 +38,107 @@ REPLACE = {
 }
 
 
-def drop_white_background(im):
-    """把与边缘连通、接近纯白的像素置为透明。"""
-    im = im.convert("RGBA")
-    w, h = im.size
-    px = im.load()
-    seen = bytearray(w * h)
-    q = deque()
+def flatten_on_white(im):
+    """把半透明图按白底展平，还原为不透明照片。"""
+    if im.mode == "RGBA":
+        bg = Image.new("RGB", im.size, (WHITE, WHITE, WHITE))
+        bg.paste(im, (0, 0), im)
+        return bg
+    return im.convert("RGB")
 
-    def is_white(x, y):
-        r, g, b, a = px[x, y]
-        return a > 0 and r >= WHITE and g >= WHITE and b >= WHITE
 
-    for x in range(w):
-        for y in (0, h - 1):
-            if not seen[y * w + x] and is_white(x, y):
-                seen[y * w + x] = 1
-                q.append((x, y))
+def flood_white(rgb):
+    """从四边泛洪，得到与外部连通的白底掩膜（1=背景）。"""
+    w, h = rgb.size
+    px = rgb.load()
+    visited = bytearray(w * h)
+    queue = deque()
+    lo = WHITE - TOL
+
+    def is_bg(x, y):
+        r, g, b = px[x, y]
+        return r >= lo and g >= lo and b >= lo
+
+    edges = [(x, 0) for x in range(w)] + [(x, h - 1) for x in range(w)]
+    edges += [(0, y) for y in range(h)] + [(w - 1, y) for y in range(h)]
+    for x, y in edges:
+        idx = y * w + x
+        if not visited[idx] and is_bg(x, y):
+            visited[idx] = 1
+            queue.append((x, y))
+
+    while queue:
+        x, y = queue.popleft()
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            nx, ny = x + dx, y + dy
+            if 0 <= nx < w and 0 <= ny < h:
+                idx = ny * w + nx
+                if not visited[idx] and is_bg(nx, ny):
+                    visited[idx] = 1
+                    queue.append((nx, ny))
+    return visited, w, h
+
+
+def matte(im):
+    """返回抠好底、边缘软化的 RGBA 图。"""
+    rgb = flatten_on_white(im)
+    mask, w, h = flood_white(rgb)
+    alpha = Image.new("L", (w, h), 255)
+    ap = alpha.load()
     for y in range(h):
-        for x in (0, w - 1):
-            if not seen[y * w + x] and is_white(x, y):
-                seen[y * w + x] = 1
-                q.append((x, y))
-
-    while q:
-        x, y = q.popleft()
-        px[x, y] = (255, 255, 255, 0)
-        for nx, ny in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
-            if 0 <= nx < w and 0 <= ny < h and not seen[ny * w + nx] and is_white(nx, ny):
-                seen[ny * w + nx] = 1
-                q.append((nx, ny))
-    return im
-
-
-def dense_bbox(im, ratio=0.004):
-    """按行/列不透明像素密度裁边，忽略极细的阴影与噪点。"""
-    a = im.split()[-1]
-    w, h = a.size
-    ap = a.load()
-    col_hits = [0] * w
-    row_hits = [0] * h
-    for y in range(h):
+        row = y * w
         for x in range(w):
-            if ap[x, y] > 40:
-                col_hits[x] += 1
-                row_hits[y] += 1
-    minx, maxx, miny, maxy = 0, w - 1, 0, h - 1
-    thr_c = max(1, int(h * ratio))
-    thr_r = max(1, int(w * ratio))
-    while minx < maxx and col_hits[minx] < thr_c:
-        minx += 1
-    while maxx > minx and col_hits[maxx] < thr_c:
-        maxx -= 1
-    while miny < maxy and row_hits[miny] < thr_r:
-        miny += 1
-    while maxy > miny and row_hits[maxy] < thr_r:
-        maxy -= 1
-    return (minx, miny, maxx + 1, maxy + 1)
+            if mask[row + x]:
+                ap[x, y] = 0
+    alpha = alpha.filter(ImageFilter.GaussianBlur(SOFTEN))
+    out = rgb.convert("RGBA")
+    out.putalpha(alpha)
+    return out
 
 
-def normalize(path, src_path=None):
-    im = Image.open(src_path or path).convert("RGBA")
-    bbox = im.split()[-1].getbbox()
-    opaque = bbox is None or (bbox[2] - bbox[0]) * (bbox[3] - bbox[1]) > 0.97 * im.width * im.height
-    if opaque:
-        im = drop_white_background(im)
-    bbox = im.split()[-1].getbbox()
-    if not bbox:
-        return "empty"
-    im = im.crop(bbox)
-
-    # 主体占比过小时，按密度再裁一次，避免卡片里主体显得很小
-    area_ratio = (im.width * im.height) / float(TARGET * TARGET)
-    if area_ratio > 1.6 or max(im.size) < TARGET * 0.75:
-        tight = dense_bbox(im)
-        if tight[2] - tight[0] > 20 and tight[3] - tight[1] > 20:
-            im = im.crop(tight)
-
-    scale = (TARGET * SUBJECT) / max(im.size)
-    new_size = (max(1, round(im.width * scale)), max(1, round(im.height * scale)))
-    im = im.resize(new_size, Image.LANCZOS)
+def normalize(path, src=None):
+    im = Image.open(src or path)
+    out = matte(im)
+    bbox = out.getbbox()
+    if bbox:
+        out = out.crop(bbox)
+    cw, ch = out.size
+    if not cw or not ch:
+        raise ValueError("empty subject")
+    scale = (TARGET * SUBJECT) / max(cw, ch)
+    size = (max(1, round(cw * scale)), max(1, round(ch * scale)))
+    out = out.resize(size, Image.LANCZOS)
     if scale > SHARPEN_ABOVE:
-        im = im.filter(ImageFilter.UnsharpMask(radius=1.4, percent=90, threshold=2))
-
-    canvas = Image.new("RGBA", (TARGET, TARGET), (0, 0, 0, 0))
-    canvas.alpha_composite(im, ((TARGET - im.width) // 2, (TARGET - im.height) // 2))
-    canvas.save(path, "PNG", optimize=True)
-    return "%dx%d" % new_size
+        out = out.filter(ImageFilter.UnsharpMask(radius=1.2, percent=70, threshold=3))
+    canvas = Image.new("RGBA", (TARGET, TARGET), (255, 255, 255, 0))
+    canvas.paste(out, ((TARGET - out.width) // 2, (TARGET - out.height) // 2), out)
+    canvas.save(path, optimize=True)
 
 
 def main():
     root = sys.argv[1] if len(sys.argv) > 1 else "."
-    d = os.path.join(root, "assets", "img", "product")
-    if not os.path.isdir(d):
-        print("product image dir not found:", d)
+    pdir = os.path.join(root, "assets", "img", "product")
+    if not os.path.isdir(pdir):
+        print("no product dir:", pdir)
         return 1
-    # 先把原始图拷到临时目录，替换/归一都从原图取，避免二次处理与顺序依赖
-    tmp = tempfile.mkdtemp(prefix="prodimg-")
+    names = sorted(n for n in os.listdir(pdir) if n.lower().endswith(".png"))
+
+    tmp = tempfile.mkdtemp(prefix="norm3-")
     try:
-        for name in os.listdir(d):
-            if name.startswith("p") and name.endswith(".png"):
-                shutil.copy2(os.path.join(d, name), os.path.join(tmp, name))
+        for n in names:
+            shutil.copy2(os.path.join(pdir, n), os.path.join(tmp, n))
         done = 0
-        for name in sorted(os.listdir(d)):
-            if not name.startswith("p") or not name.endswith(".png"):
-                continue
-            path = os.path.join(d, name)
-            src = os.path.join(tmp, REPLACE.get(name, name))
+        for n in names:
+            path = os.path.join(pdir, n)
+            src = os.path.join(tmp, REPLACE.get(n, n))
             if not os.path.exists(src):
                 src = None
             try:
                 normalize(path, src)
                 done += 1
             except Exception as exc:  # noqa: BLE001
-                print("skip", name, exc)
-        print("normalized %d product images" % done)
+                print("skip", n, exc)
+        print("normalized %d product images (v3 matte)" % done)
         return 0
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
