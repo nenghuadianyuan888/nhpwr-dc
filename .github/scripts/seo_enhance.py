@@ -87,6 +87,8 @@ def use_webp(html, root):
         src = s.group(1)
         if not src.lower().endswith(".png") or src.startswith(("http", "data:")):
             return tag
+        if "qr" in src.lower():
+            return tag  # 二维码保持 PNG
         webp = src[:-4] + ".webp"
         if not os.path.exists(os.path.join(root, webp.lstrip("/"))):
             return tag
