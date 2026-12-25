@@ -63,7 +63,7 @@
 @media (max-width:720px){
   /* 底部操作条让位放在页脚内部，避免页面最底部出现一条浅色空带 */
   body{padding-bottom:0}
-  footer{padding-bottom:78px}
+  footer,.ft{padding-bottom:78px}
   .ft-btm{padding-bottom:20px}
   .topbar-in{justify-content:flex-end}
   .topbar-r{gap:12px}
@@ -80,3 +80,6 @@
   .lnk{display:inline-block;padding:6px 0}
   .prose a,.cards a,.ft-cols a{display:inline-block;padding-top:3px;padding-bottom:3px}
 }
+
+/* ===== 2026-12-25 修订 6：页脚让位选择器修正（.ft 类优先级高于 footer 元素） ===== */
+@media (max-width:720px){ .ft{padding-bottom:78px} }
