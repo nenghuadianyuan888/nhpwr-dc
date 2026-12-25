@@ -26,6 +26,10 @@ jobs:
       - name: Prepare artifact (footer, product images, responsive css)
         run: |
           python3 -m pip install --quiet pillow
+          git fetch --depth=1 origin source:refs/remotes/origin/source
+          git checkout origin/source -- site/assets/img/product
+          cp -f site/assets/img/product/*.png assets/img/product/
+          rm -rf site
           python3 .github/scripts/fix_footer.py .
           python3 .github/scripts/normalize_images.py .
           python3 .github/scripts/add_mobile_bar.py .
