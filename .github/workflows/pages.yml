@@ -28,6 +28,7 @@ jobs:
           python3 -m pip install --quiet pillow
           python3 .github/scripts/fix_footer.py .
           python3 .github/scripts/normalize_images.py .
+          python3 .github/scripts/add_mobile_bar.py .
           cat .github/scripts/extra.css >> assets/css/site.css
           ls -la assets/css/site.css
 
