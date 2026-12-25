@@ -22,52 +22,7 @@ jobs:
         run: sleep 420
 
       - name: Submit URLs to IndexNow
-        run: |
-          python3 - <<'PY'
-          import json, re, time, urllib.request, urllib.error
-
-          HOST = "dc.nhpwr.com"
-          KEY = "2c0a1c4e5af12a82d8782d9a55319499"
-          KL = "https://%s/%s.txt" % (HOST, KEY)
-
-          def get(url):
-              for _ in range(5):
-                  try:
-                      req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-                      with urllib.request.urlopen(req, timeout=30) as r:
-                          return r.read().decode("utf-8", "ignore")
-                  except Exception:
-                      time.sleep(8)
-              return ""
-
-          urls = set()
-          for sm in ("https://%s/sitemap.xml" % HOST, "https://%s/sitemap-en.xml" % HOST):
-              urls.update(re.findall(r"<loc>([^<]+)</loc>", get(sm)))
-          urls = sorted(urls)
-          print("urls:", len(urls))
-
-          def push(host, batch):
-              body = json.dumps({"host": HOST, "key": KEY, "keyLocation": KL, "urlList": batch}).encode()
-              req = urllib.request.Request("https://%s/indexnow" % host, data=body,
-                                           headers={"Content-Type": "application/json; charset=utf-8"})
-              try:
-                  with urllib.request.urlopen(req, timeout=60) as r:
-                      return str(r.status)
-              except urllib.error.HTTPError as e:
-                  return "%d %s" % (e.code, e.read()[:160].decode("utf-8", "ignore"))
-              except Exception as e:
-                  return "ERR %s" % e
-
-          report = ["urls_total: %d" % len(urls), "keycheck: %s" % get(KL)[:40]]
-          for host in ("www.bing.com", "api.indexnow.org", "yandex.com", "searchadvisor.naver.com"):
-              codes = []
-              for i in range(0, len(urls), 1000):
-                  codes.append(push(host, urls[i:i + 1000]))
-                  time.sleep(3)
-              report.append("%s: %s" % (host, " | ".join(codes)))
-              print(host, codes, flush=True)
-          open("indexnow-report.txt", "w").write("\n".join(report) + "\n")
-          PY
+        run: python3 .github/scripts/indexnow_push.py
 
       - name: Commit report
         run: |
