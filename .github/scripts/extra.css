@@ -83,3 +83,11 @@
 
 /* ===== 2026-12-25 修订 6：页脚让位选择器修正（.ft 类优先级高于 footer 元素） ===== */
 @media (max-width:720px){ .ft{padding-bottom:78px} }
+
+/* ===== 2026-12-25 修订 7：图片宽高属性配套（Claude SEO 审计：消除 CLS） ===== */
+img[width][height]{height:auto}
+.hero-in .hero-fig img{height:560px}
+.phero-in .phero-fig img{height:300px}
+@media (max-width:720px){
+  .phero-in .phero-fig img{height:200px}
+}
