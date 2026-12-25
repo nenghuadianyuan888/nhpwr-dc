@@ -5,7 +5,9 @@
 2. Product 结构化数据去掉占位的 price "0" 与 priceValidUntil（避免虚假价格标记），
    补 url 与技术参数 additionalProperty；Organization 补 contactPoint；
 3. 过长标题（>60 字符）去掉与服务名重复的二级分类段，保留型号与公司名；
-4. sitemap 的 lastmod 统一为构建日期。
+4. sitemap 的 lastmod 统一为构建日期；
+5. 图片有同名 WebP 版本时把 <img> 的 src 直接换成 .webp（体积约为 PNG 的 1/10），
+   原 PNG 保留在仓库作为 og:image / JSON-LD 与老客户端直链的兜底。
 """
 import datetime
 import json
@@ -18,6 +20,10 @@ from PIL import Image
 TODAY = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))).strftime("%Y-%m-%d")
 
 IMG_RE = re.compile(r"<img\b([^>]*)>", re.I)
+WRAPPED_RE = re.compile(
+    r'<picture><source srcset="[^"]*\.webp" type="image/webp">(<img\b[^>]*>)</picture>',
+    re.I,
+)
 SRC_RE = re.compile(r'src="([^"]+)"', re.I)
 LDJSON_RE = re.compile(r'(<script type="application/ld\+json">)(.*?)(</script>)', re.S)
 TABLE_RE = re.compile(r"<table>(.*?)</table>", re.S)
@@ -58,6 +64,36 @@ def add_img_dims(html, root):
         return '<img%s width="%d" height="%d">' % (attrs, size[0], size[1])
 
     return IMG_RE.sub(repl, html), changed[0]
+
+
+def use_webp(html, root):
+    """img 指向的 PNG 有同名 .webp 时，直接把 src 换成 webp。
+
+    不走 <picture> 包裹：站点里大量图片靠 `height:100%` + aspect-ratio 定尺寸，
+    多一层 picture 元素会让百分比高度进入循环引用、回退到 HTML height 属性，
+    卡片图会被撑到 760px。原图与 webp 像素尺寸一致，直接换 src 布局零变化；
+    原 PNG 仍保留在仓库里（og:image / JSON-LD / 老浏览器直链都还能取到）。
+    """
+    html = WRAPPED_RE.sub(r"\1", html)  # 清掉历史遗留的 picture 包裹，保证可重复执行
+    n = [0]
+
+    def repl(m):
+        tag = m.group(0)
+        if "srcset=" in tag:
+            return tag
+        s = SRC_RE.search(tag)
+        if not s:
+            return tag
+        src = s.group(1)
+        if not src.lower().endswith(".png") or src.startswith(("http", "data:")):
+            return tag
+        webp = src[:-4] + ".webp"
+        if not os.path.exists(os.path.join(root, webp.lstrip("/"))):
+            return tag
+        n[0] += 1
+        return tag.replace('src="%s"' % src, 'src="%s"' % webp, 1)
+
+    return IMG_RE.sub(repl, html), n[0]
 
 
 def _specs(html):
@@ -163,7 +199,7 @@ def bump_sitemap(root):
 
 def main():
     root = sys.argv[1] if len(sys.argv) > 1 else "."
-    pages = imgs = lds = titles = 0
+    pages = imgs = lds = titles = pics = 0
     for base, dirs, files in os.walk(root):
         if ".git" in base:
             continue
@@ -174,6 +210,7 @@ def main():
             with open(p, encoding="utf-8") as fh:
                 src = fh.read()
             html, n_img = add_img_dims(src, root)
+            html, n_pic = use_webp(html, root)
             html, n_ld = fix_ld(html)
             html, n_ti = trim_title(html)
             if html != src:
@@ -181,10 +218,14 @@ def main():
                     fh.write(html)
                 pages += 1
                 imgs += n_img
+                pics += n_pic
                 lds += n_ld
                 titles += n_ti
     sm = bump_sitemap(root)
-    print("seo polish: %d pages (img dims %d, ld %d, titles %d), sitemaps %d" % (pages, imgs, lds, titles, sm))
+    print(
+        "seo polish: %d pages (img dims %d, webp %d, ld %d, titles %d), sitemaps %d"
+        % (pages, imgs, pics, lds, titles, sm)
+    )
     return 0
 
 
