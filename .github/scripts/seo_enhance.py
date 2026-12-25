@@ -3,8 +3,9 @@
 
 1. 给 <img> 补 width/height，消除累计布局偏移（CLS）；
 2. Product 结构化数据去掉占位的 price "0" 与 priceValidUntil（避免虚假价格标记），
-   补 url 与技术参数 additionalProperty；
-3. sitemap 的 lastmod 统一为构建日期。
+   补 url 与技术参数 additionalProperty；Organization 补 contactPoint；
+3. 过长标题（>60 字符）去掉与服务名重复的二级分类段，保留型号与公司名；
+4. sitemap 的 lastmod 统一为构建日期。
 """
 import datetime
 import json
@@ -23,6 +24,8 @@ TABLE_RE = re.compile(r"<table>(.*?)</table>", re.S)
 ROW_RE = re.compile(r"<tr>\s*<th>(.*?)</th>\s*<td>(.*?)</td>\s*</tr>", re.S)
 TAG_RE = re.compile(r"<[^>]+>")
 CANON_RE = re.compile(r'<link rel="canonical" href="([^"]+)"')
+TITLE_RE = re.compile(r"<title>(.*?)</title>", re.S)
+TITLE_PAT = re.compile(r"^(.+?)_([A-Za-z0-9\-]+)_([^_\-]+) - (.+)$", re.S)
 
 
 def _size(root, src):
@@ -73,7 +76,28 @@ def _specs(html):
     return out[:25]
 
 
-def fix_product_ld(html):
+def trim_title(html):
+    """标题超 60 字符时，去掉与服务名重复的分类段。"""
+    m = TITLE_RE.search(html)
+    if not m:
+        return html, 0
+    old = m.group(1)
+    if len(old) <= 60:
+        return html, 0
+    p = TITLE_PAT.match(old)
+    if not p:
+        return html, 0
+    head, sku, cat, brand = p.groups()
+    if cat.strip() not in head:
+        return html, 0
+    new = "%s_%s - %s" % (head, sku, brand)
+    if len(new) >= len(old):
+        return html, 0
+    html = html.replace(old, new)
+    return html, 1
+
+
+def fix_ld(html):
     canon = CANON_RE.search(html)
     url = canon.group(1) if canon else None
     specs = _specs(html)
@@ -85,17 +109,36 @@ def fix_product_ld(html):
             data = json.loads(body)
         except Exception:  # noqa: BLE001
             return m.group(0)
-        if not isinstance(data, dict) or data.get("@type") != "Product":
+        if not isinstance(data, dict):
             return m.group(0)
-        offers = data.get("offers")
-        if isinstance(offers, dict):
-            offers.pop("price", None)
-            offers.pop("priceValidUntil", None)
-            data["offers"] = offers
-        if url and "url" not in data:
-            data["url"] = url
-        if specs and "additionalProperty" not in data:
-            data["additionalProperty"] = specs
+        kind = data.get("@type")
+        changed = False
+        if kind == "Product":
+            offers = data.get("offers")
+            if isinstance(offers, dict):
+                offers.pop("price", None)
+                offers.pop("priceValidUntil", None)
+                data["offers"] = offers
+                changed = True
+            if url and "url" not in data:
+                data["url"] = url
+                changed = True
+            if specs and "additionalProperty" not in data:
+                data["additionalProperty"] = specs
+                changed = True
+        elif kind == "Organization":
+            if "contactPoint" not in data:
+                data["contactPoint"] = {
+                    "@type": "ContactPoint",
+                    "telephone": "+86-531-68684888",
+                    "contactType": "sales",
+                    "areaServed": "CN",
+                    "availableLanguage": ["zh-CN", "en"],
+                    "email": "18766446695@163.com",
+                }
+                changed = True
+        if not changed:
+            return m.group(0)
         touched[0] += 1
         return head + json.dumps(data, ensure_ascii=False, indent=1) + tail
 
@@ -120,7 +163,7 @@ def bump_sitemap(root):
 
 def main():
     root = sys.argv[1] if len(sys.argv) > 1 else "."
-    pages = imgs = lds = 0
+    pages = imgs = lds = titles = 0
     for base, dirs, files in os.walk(root):
         if ".git" in base:
             continue
@@ -131,15 +174,17 @@ def main():
             with open(p, encoding="utf-8") as fh:
                 src = fh.read()
             html, n_img = add_img_dims(src, root)
-            html, n_ld = fix_product_ld(html)
+            html, n_ld = fix_ld(html)
+            html, n_ti = trim_title(html)
             if html != src:
                 with open(p, "w", encoding="utf-8") as fh:
                     fh.write(html)
                 pages += 1
                 imgs += n_img
                 lds += n_ld
+                titles += n_ti
     sm = bump_sitemap(root)
-    print("seo polish: %d pages (img dims %d, product ld %d), sitemaps %d" % (pages, imgs, lds, sm))
+    print("seo polish: %d pages (img dims %d, ld %d, titles %d), sitemaps %d" % (pages, imgs, lds, titles, sm))
     return 0
 
 
