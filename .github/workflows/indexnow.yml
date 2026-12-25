@@ -9,6 +9,8 @@ jobs:
   push:
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    outputs:
+      bing: ${{ steps.check.outputs.bing }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -23,11 +25,27 @@ jobs:
       - name: Show report
         run: cat indexnow-report.txt
 
-      # 徽章即结论：Bing 接受则绿，仍被拒（403 UserForbiddedToAccessSite）则红
-      - name: Assert Bing accepted
+      - id: check
+        name: Check Bing result
         run: |
           if grep -Eq "www\.bing\.com: (200|202)" indexnow-report.txt; then
-            echo "BING_ACCEPTED"
+            echo "bing=ok" >> "$GITHUB_OUTPUT"
           else
-            echo "BING_REJECTED"; grep "www.bing.com" indexnow-report.txt; exit 1
+            echo "bing=rejected" >> "$GITHUB_OUTPUT"
           fi
+
+  bing-accepted:
+    needs: push
+    if: needs.push.outputs.bing == 'ok'
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Bing 已接受 IndexNow 提交"
+
+  bing-rejected-403:
+    needs: push
+    if: needs.push.outputs.bing != 'ok'
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo "Bing 仍返回 403 UserForbiddedToAccessSite"
+          exit 1
