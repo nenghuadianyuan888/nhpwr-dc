@@ -1,10 +1,12 @@
 # -*- coding: utf-8 -*-
-"""构建产物页脚修正：sitemap 条数与版权行。"""
+"""构建产物页脚修正：sitemap 条数、版权行与最近构建日期。"""
+import datetime
 import os
 import re
 import sys
 
 DIST = sys.argv[1] if len(sys.argv) > 1 else "."
+TODAY = (datetime.datetime.utcnow() + datetime.timedelta(hours=8)).strftime("%Y-%m-%d")
 
 
 def count_urls(fn):
@@ -22,6 +24,7 @@ pat_copy_zh = re.compile(r"(?:\u00a9|&#169;) (\d{4}) \{&#39;name&#39;: &#39;([^&
 pat_copy_old = re.compile(r"(?:\u00a9|&#169;) (\d{4}) \{&#39;name&#39;: &#39;([^&]*)&#39;[^<]*\}")
 pat_sm_zh = re.compile(r'(<a href="/sitemap\.xml">sitemap\.xml</a><span class="dim">)[^<]*(</span>)')
 pat_sm_en = re.compile(r'(<a href="/sitemap-en\.xml">sitemap-en\.xml</a><span class="dim">)[^<]*(</span>)')
+pat_build = re.compile(r'(last build</span><span class="dim">)[^<]*(</span>)')
 
 patched = 0
 for base, _dirs, files in os.walk(DIST):
@@ -38,8 +41,9 @@ for base, _dirs, files in os.walk(DIST):
             out = pat_sm_zh.sub(lambda m: m.group(1) + str(n_zh) + " URLs" + m.group(2), out)
         if n_en:
             out = pat_sm_en.sub(lambda m: m.group(1) + str(n_en) + " URLs" + m.group(2), out)
+        out = pat_build.sub(lambda m: m.group(1) + TODAY + m.group(2), out)
         if out != src:
             open(p, "w", encoding="utf-8").write(out)
             patched += 1
 
-print("footer patched: %d files, zh=%s en=%s" % (patched, n_zh, n_en))
+print("footer patched: %d files, zh=%s en=%s build=%s" % (patched, n_zh, n_en, TODAY))
