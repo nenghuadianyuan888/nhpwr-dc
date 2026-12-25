@@ -1,0 +1,7 @@
+/* 产品图视觉修饰：让白色机柜在浅色卡片上也能看出体积与边界 */
+.pcard .ph{background:linear-gradient(180deg,#F6F8FA 0%,#EAEEF2 100%)}
+.pcard .ph img{filter:drop-shadow(0 10px 16px rgba(16,24,32,.20))}
+.phero-fig img{filter:drop-shadow(0 18px 30px rgba(0,0,0,.5))}
+@media (max-width:720px){
+  .pcard .ph img{filter:drop-shadow(0 6px 10px rgba(16,24,32,.18))}
+}
