@@ -1,22 +1,10 @@
-# -*- coding: utf-8 -*-
-"""产品/场景图转 WebP（保留透明通道），由 seo_enhance.py 把 <img> 的 src 换成 .webp。
-
-背景：760x760 的产品 PNG 单张 200-350 KB，首页一次要下 11 张、约 2 MB，
-是 LCP 的主要负担；WebP 在同等观感下体积约为 PNG 的 1/3-1/5。
-
-口径：
-- 只处理 assets/img 下 >= 12 KB 的 PNG（logo/favicon 之类小图跳过，收益不大）；
-- 有 alpha 的图按 lossy 编码 + 无损 alpha 平面（Pillow: alpha_quality=100），
-  透明边缘不会出现脏边；
-- 原 PNG 一律保留，作为 og:image / JSON-LD 引用与老客户端直链的兜底；
-- 已存在且比 PNG 新的 webp 跳过，可重复执行。
-"""
 import os
 import sys
 
 from PIL import Image
 
 MIN_BYTES = 12 * 1024
+SKIP = ("qr",)           # 二维码不转：宁可多 30 KB，也不能让扫码失败
 QUALITY = 85
 METHOD = 6
 
@@ -62,7 +50,7 @@ def main():
             if not f.lower().endswith(".png"):
                 continue
             p = os.path.join(dirpath, f)
-            if os.path.getsize(p) < MIN_BYTES:
+            if os.path.getsize(p) < MIN_BYTES or any(k in f.lower() for k in SKIP):
                 continue
             try:
                 a, b, ok = convert(p)
