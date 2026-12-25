@@ -37,6 +37,7 @@ jobs:
           cat .github/scripts/extra.css .github/scripts/product-polish.css >> assets/css/site.css
           python3 .github/scripts/seo_enhance.py .
           python3 .github/scripts/seo_fix.py .
+          python3 .github/scripts/slim_og_png.py
           ls -la assets/css/site.css
 
       - uses: actions/configure-pages@v5
