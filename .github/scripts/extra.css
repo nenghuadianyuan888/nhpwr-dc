@@ -53,10 +53,23 @@
   .pdp-bar a{flex:1;display:flex;align-items:center;justify-content:center;height:44px;border-radius:8px;font-size:15px;font-weight:600;text-decoration:none;letter-spacing:.02em}
   .pdp-bar .pb-call{color:#C9FBEF;border:1px solid rgba(57,224,206,.55)}
   .pdp-bar .pb-quote{background:#39E0CE;color:#06231F}
-  body{padding-bottom:74px}
-  .ft-btm{padding-bottom:20px}
   /* 可点区域加大 */
   .crumb a,.crumb span{display:inline-block;padding:4px 0}
   .topbar a,.topbar-in a{min-height:32px;display:inline-flex;align-items:center}
   .pcard .more,.acard a{display:inline-block;padding:4px 0}
+}
+
+/* ===== 2026-12-25 修订 4：底部留白与顶栏折行 ===== */
+@media (max-width:720px){
+  /* 底部操作条让位放在页脚内部，避免页面最底部出现一条浅色空带 */
+  body{padding-bottom:0}
+  footer{padding-bottom:78px}
+  .ft-btm{padding-bottom:20px}
+  .topbar-in{justify-content:flex-end}
+  .topbar-r{gap:12px}
+}
+@media (max-width:520px){
+  /* 顶栏长口号在手机上折行，改为隐藏口号只留电话与语言切换 */
+  .topbar-in>.mono{display:none}
+  .topbar-r>span:first-child{display:none}
 }
