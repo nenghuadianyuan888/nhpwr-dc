@@ -23,7 +23,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Prepare artifact (footer, product images, responsive css)
+      - name: Prepare artifact (footer, product images, responsive css, seo)
         run: |
           python3 -m pip install --quiet pillow
           git fetch --depth=1 origin source:refs/remotes/origin/source
@@ -34,6 +34,7 @@ jobs:
           python3 .github/scripts/normalize_images.py .
           python3 .github/scripts/add_mobile_bar.py .
           cat .github/scripts/extra.css >> assets/css/site.css
+          python3 .github/scripts/seo_enhance.py .
           ls -la assets/css/site.css
 
       - uses: actions/configure-pages@v5
