@@ -50,6 +50,7 @@ jobs:
           cat "$S/extra.css" "$S/product-polish.css" >> assets/css/site.css
           python3 "$S/seo_enhance.py" .
           python3 "$S/seo_fix.py" .
+          python3 "$S/fix_article_titles.py" .
           python3 "$S/slim_og_png.py"
 
       - uses: actions/configure-pages@v5
