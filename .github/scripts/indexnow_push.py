@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""发布后向 IndexNow 各端点推送全站 URL，结果写入 indexnow-report.txt。"""
+"""向 IndexNow 各端点推送 URL，结果写入 indexnow-report.txt。
+
+用法：
+  python3 indexnow_push.py                 # 从线上两个 sitemap 收集全站 URL 推送
+  python3 indexnow_push.py --from x.json   # 只推送 x.json 里 {"urls": [...]} 的 URL（每日增量）
+"""
 import json
 import re
 import sys
@@ -34,6 +39,12 @@ def collect_urls():
     return sorted(urls)
 
 
+def load_from(path):
+    with open(path, encoding="utf-8") as fp:
+        data = json.load(fp)
+    return sorted(set(data.get("urls") or []))
+
+
 def push(host, batch):
     payload = {
         "host": HOST,
@@ -55,10 +66,16 @@ def push(host, batch):
         return "ERR %s" % exc
 
 
-def main():
-    urls = collect_urls()
-    print("urls: %d" % len(urls))
+def main(argv):
+    src = None
+    if "--from" in argv:
+        src = argv[argv.index("--from") + 1]
+    urls = load_from(src) if src else collect_urls()
+    print("urls: %d%s" % (len(urls), " (from %s)" % src if src else ""))
     report = ["urls_total: %d" % len(urls), "keycheck: %s" % fetch(KEY_LOCATION)[:40]]
+    if not urls:
+        print("nothing to push")
+        return 0
     for host in ENDPOINTS:
         codes = []
         for i in range(0, len(urls), BATCH):
@@ -72,4 +89,4 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(sys.argv[1:]))
