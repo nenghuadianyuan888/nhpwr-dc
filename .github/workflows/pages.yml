@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    # 每天 05:25（北京时间）增量发布 10 篇新闻，并推送新增 URL
+    - cron: '25 21 * * *'
 
 permissions:
   contents: write
@@ -17,6 +20,7 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    timeout-minutes: 40
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -36,6 +40,8 @@ jobs:
             git -c user.name=site-bot -c user.email=site-bot@users.noreply.github.com commit -m "src: 新增 2000 篇标题文章生成器与标题数据"
             git push origin HEAD:source
           fi
+          # 每日增量文章补丁（幂等；锚点缺失即失败，避免静默跑成旧站）
+          python3 "$GITHUB_WORKSPACE/.github/scripts/patch_daily.py" build.py
           python3 build.py
           grep -c "<loc>" dist/sitemap.xml
 
@@ -61,3 +67,26 @@ jobs:
           path: _src/dist
       - id: deployment
         uses: actions/deploy-pages@v4
+
+      - name: Push today's new URLs to IndexNow
+        run: |
+          cd "$GITHUB_WORKSPACE"
+          if [ -f _src/new_urls.json ]; then
+            cp _src/new_urls.json ./new_urls.json
+            python3 .github/scripts/indexnow_push.py --from ./new_urls.json || true
+            cat indexnow-report.txt || true
+          else
+            echo "no new urls today"
+          fi
+
+      - name: Keep scheduled workflow alive (repo activity heartbeat)
+        run: |
+          cd "$GITHUB_WORKSPACE"
+          git config user.name site-bot
+          git config user.email site-bot@users.noreply.github.com
+          git checkout --orphan uptime-heartbeat >/dev/null 2>&1 || git checkout uptime-heartbeat
+          git rm -r --cached . >/dev/null 2>&1 || true
+          date -u +"%Y-%m-%dT%H:%M:%SZ" > heartbeat.txt
+          git add -f heartbeat.txt
+          git commit -m "heartbeat $(date -u +%F)"
+          git push -f origin HEAD:uptime || true
