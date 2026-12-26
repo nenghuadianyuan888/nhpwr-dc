@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
@@ -23,28 +23,40 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Prepare artifact (footer, product images, webp, responsive css, seo)
+      - name: Fetch generator source and build
         run: |
           python3 -m pip install --quiet pillow
-          git fetch --depth=1 origin source:refs/remotes/origin/source
-          git checkout origin/source -- site/assets/img/product
-          cp -f site/assets/img/product/*.png assets/img/product/
-          rm -rf site
-          python3 .github/scripts/fix_footer.py .
-          python3 .github/scripts/normalize_images.py .
-          python3 .github/scripts/webp_images.py .
-          python3 .github/scripts/add_mobile_bar.py .
-          cat .github/scripts/extra.css .github/scripts/product-polish.css >> assets/css/site.css
-          python3 .github/scripts/seo_enhance.py .
-          python3 .github/scripts/seo_fix.py .
-          python3 .github/scripts/slim_og_png.py
-          ls -la assets/css/site.css
+          git clone --depth 1 --branch source https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git _src
+          cd _src
+          # 一次性引导：source 分支尚无 2000 篇生成器时，从发布包补齐并回写 source
+          if [ ! -f sitegen/userarts.py ]; then
+            curl -fsSL -o /tmp/gen-bootstrap.tar.gz "https://aka.doubaocdn.com/s/LUkHSmP46g"
+            tar -xzf /tmp/gen-bootstrap.tar.gz -C .
+            git add sitegen/userarts.py user_titles.json build.py
+            git -c user.name=site-bot -c user.email=site-bot@users.noreply.github.com commit -m "src: 新增 2000 篇标题文章生成器与标题数据"
+            git push origin HEAD:source
+          fi
+          python3 build.py
+          grep -c "<loc>" dist/sitemap.xml
+
+      - name: Post-process artifact (footer, images, webp, mobile bar, seo)
+        run: |
+          S="$GITHUB_WORKSPACE/.github/scripts"
+          cd "$GITHUB_WORKSPACE/_src/dist"
+          python3 "$S/fix_footer.py" .
+          python3 "$S/normalize_images.py" .
+          python3 "$S/webp_images.py" .
+          python3 "$S/add_mobile_bar.py" .
+          cat "$S/extra.css" "$S/product-polish.css" >> assets/css/site.css
+          python3 "$S/seo_enhance.py" .
+          python3 "$S/seo_fix.py" .
+          python3 "$S/slim_og_png.py"
 
       - uses: actions/configure-pages@v5
         with:
           enablement: true
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: _src/dist
       - id: deployment
         uses: actions/deploy-pages@v4
