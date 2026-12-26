@@ -8,8 +8,8 @@ import urllib.error
 import urllib.request
 
 HOST = "dc.nhpwr.com"
-KEY = "2c0a1c4e5af12a82d8782d9a55319499"
-KEY_LOCATION = "https://%s/%s.txt" % (HOST, KEY)
+KEY = "aa2c6b7dcb465763ef8ba8d425665d5d"
+KEY_LOCATION = "https://%s/indexnow-key.txt" % HOST
 SITEMAPS = ["https://%s/sitemap.xml" % HOST, "https://%s/sitemap-en.xml" % HOST]
 ENDPOINTS = ["www.bing.com", "api.indexnow.org", "yandex.com", "searchadvisor.naver.com"]
 BATCH = 1000
