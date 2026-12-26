@@ -7,6 +7,7 @@ from sitegen.data import (COMPANY, FAMILIES, SUBCATS, INDUSTRIES, ARTICLE_TYPES,
                           TITLE_KWS, MAIN_KW)
 from sitegen.content import build_products, product_specs, fmt_v, fmt_i, Rand, fmt_v_en, fmt_i_en
 import sitegen.gen as G
+import sitegen.userarts as UA
 from sitegen.gen import FAM_EN
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -72,7 +73,9 @@ def main():
     for c in cases:
         c["url"] = "/cases/%s/%s/" % (c["industry"], c["slug"])
 
-    articles = G.build_articles()
+    articles_gen = G.build_articles()
+    user_arts = UA.build_user_articles()
+    articles = user_arts + articles_gen
     for a in articles:
         a["url"] = "/news/%s/%s/" % (a["type"], a["slug"])
 
@@ -348,7 +351,7 @@ def main():
         urls_zh.append(tpath)
 
         for a in tarts:
-            body = G.article_page(a, products, seed="zh")
+            body = UA.user_article_page(a, products) if a.get("src") == "user" else G.article_page(a, products, seed="zh")
             pd = page(title="%s_%s - %s" % (a["title"], a["family_name"], ORG),
                       desc=body["lead"][:110],
                       keywords="%s,%s,%s" % (a["topic"], a["type_name"], a["family_name"]),
@@ -356,7 +359,7 @@ def main():
                       jsonld=[ld({"@context": "https://schema.org", "@type": "Article", "headline": a["title"],
                                   "description": body["lead"][:150], "author": {"@type": "Organization", "name": ORG},
                                   "publisher": {"@type": "Organization", "name": ORG, "logo": {"@type": "ImageObject", "url": URL + "/assets/img/logo.png"}},
-                                  "datePublished": "2026-%02d-%02d" % ((a["id"] % 12) + 1, (a["id"] % 27) + 1),
+                                  "datePublished": TODAY.isoformat() if a.get("src") == "user" else "2026-%02d-%02d" % ((a["id"] % 12) + 1, (a["id"] % 27) + 1),
                                   "dateModified": TODAY.isoformat(), "mainEntityOfPage": URL + a["url"],
                                   "image": URL + body["product"]["img"]}),
                               crumb_ld([("首页", "/"), ("技术文章", "/news/"), (a["type_name"], tpath), (a["title"], a["url"])])])
@@ -383,7 +386,7 @@ def main():
     # ---------------- EN ----------------
     en_products = products
     en_cases = cases
-    en_arts = articles[:400]
+    en_arts = articles_gen[:400]
     los = [x["url"] for x in products]
     p = page(title="DC Power Supplies Manufacturer — HV, High Current, Programmable | %s" % "Nenghua",
              desc="Chinese manufacturer of high voltage DC power supplies (1–500 kV), high current rectifiers (up to 30 kA), programmable, pulsed and bidirectional DC sources. 1000 models, custom built for industrial processes.",
